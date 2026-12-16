@@ -56,12 +56,12 @@ export function Navbar() {
     { href: '/assessment', label: 'Become Mentor' },
     { href: '/code-review', label: 'Code Review' },
     { href: '/code-visualization', label: 'Code Visualization' },
+    { href: '/help', label: 'Help' },
   ];
 
   const codeforcesLinks = [
     { href: '/contests', label: 'Contests' },
     { href: '/problemset', label: 'Problemset' },
-    { href: '/help', label: 'Help' },
   ];
 
   const mentorLinks = [
@@ -71,6 +71,7 @@ export function Navbar() {
     { href: '/mentor-performance', label: 'Performance' },
     { href: '/code-review', label: 'Code Review' },
     { href: '/code-visualization', label: 'Code Visualization' },
+    { href: '/help', label: 'Help' },
   ];
 
   const adminLinks = [
