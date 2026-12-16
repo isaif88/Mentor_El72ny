@@ -586,7 +586,7 @@ export default function LandingPage() {
 
       {/* FINAL CTA */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16">
-        <div className="rounded-full bg-gradient-to-r from-[#0B3B49] via-[#2E7D74] to-[#0B3B49] dark:from-[#1F6F78] dark:via-[#3FA093] dark:to-[#1F6F78] border border-[#0B3B49]/60 dark:border-[#1F6F78]/60 p-8 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 text-white shadow-2xl">
+        <div className="rounded-3xl bg-gradient-to-r from-[#7EA99B] via-[#2E7D74] to-[#7EA99B] dark:from-[#8FBCAD] dark:via-[#3FA093] dark:to-[#8FBCAD] border-2 border-[#2E7D74] dark:border-[#3FA093] p-8 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 text-white shadow-2xl">
           <div className="max-w-2xl">
             <h2 className="font-headline text-3xl lg:text-4xl font-bold mb-3">
               Ready to Turn Every Tough Problem Into an Accepted?
@@ -597,12 +597,12 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-wrap gap-4 shrink-0">
             <Link href={user ? dashboardHref : '/register'}>
-              <button className="px-6 py-3 rounded-lg bg-[#7EA99B] dark:bg-[#8FBCAD] text-[#0B3B49] dark:text-[#07161C] font-label text-label-lg hover:bg-[#2E7D74] dark:hover:bg-[#3FA093] hover:text-white dark:hover:text-white transition-colors cursor-pointer shadow-lg">
+              <button className="px-6 py-3 rounded-xl bg-white text-[#2E7D74] dark:text-[#3FA093] font-label text-label-lg hover:bg-[#7EA99B] dark:hover:bg-[#8FBCAD] hover:text-white dark:hover:text-white transition-colors cursor-pointer shadow-lg">
                 {user ? 'Open Dashboard' : 'Create Free Account'}
               </button>
             </Link>
             <Link href="/login">
-              <button className="px-6 py-3 rounded-lg bg-transparent border-2 border-[#7EA99B] dark:border-[#8FBCAD] text-[#7EA99B] dark:text-[#8FBCAD] font-label text-label-lg hover:bg-[#7EA99B]/20 dark:hover:bg-[#8FBCAD]/20 transition-colors cursor-pointer">
+              <button className="px-6 py-3 rounded-xl bg-transparent border-2 border-white text-white font-label text-label-lg hover:bg-white/20 transition-colors cursor-pointer">
                 Demo Sign-In
               </button>
             </Link>
