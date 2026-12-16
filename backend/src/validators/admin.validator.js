@@ -1,0 +1,54 @@
+import { z } from 'zod';
+
+export const listMentorsQuerySchema = z.object({
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const mentorIdParamsSchema = z.object({
+  id: z.string().min(1),
+});
+
+export const rejectMentorSchema = z.object({
+  reason: z.string().trim().min(1, 'Rejection reason is required').max(1000),
+});
+
+export const setContestModeSchema = z.object({
+  enabled: z.boolean(),
+});
+
+export const listUsersQuerySchema = z.object({
+  role: z.enum(['LEARNER', 'MENTOR', 'ADMIN']).optional(),
+  search: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const updateUserStatusSchema = z.object({
+  isSuspended: z.boolean(),
+  reason: z.string().trim().min(1, 'Reason is required').max(1000),
+});
+
+export const reassignRequestSchema = z.object({
+  mentorId: z.string().min(1),
+});
+
+export const scheduleReassessmentSchema = z.object({
+  reason: z.string().trim().min(1).max(1000),
+  deadlineDays: z.coerce.number().int().min(1).max(90).default(7),
+});
+
+export const completeReassessmentSchema = z.object({
+  status: z.enum(['PASSED', 'FAILED', 'EXPIRED']),
+  score: z.coerce.number().int().min(0).max(100).optional(),
+});
+
+export const topicPrerequisiteSchema = z.object({
+  topicId: z.string().min(1),
+  prerequisiteTopicId: z.string().min(1),
+});
+
+export const approveApplicationSchema = z.object({
+  reviewNote: z.string().trim().max(1000).optional(),
+});
