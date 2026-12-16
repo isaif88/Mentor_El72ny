@@ -19,11 +19,6 @@ function getInitials(name) {
 
 export function Navbar() {
   const pathname = usePathname();
-
-  // Hide navbar on dashboard pages - must be before hooks
-  const isDashboard = pathname?.startsWith('/dashboard');
-  if (isDashboard) return null;
-
   const { user, logout } = useAuth();
   const { contestMode } = useContestMode();
   const { isDark, toggleTheme } = useTheme();
@@ -42,6 +37,10 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Hide navbar on dashboard pages - after hooks to satisfy Rules of Hooks
+  const isDashboard = pathname?.startsWith('/dashboard');
+  if (isDashboard) return null;
+
   const handleLogout = () => {
     logout();
     setMobileOpen(false);
@@ -49,19 +48,34 @@ export function Navbar() {
     router.push('/login');
   };
 
-  const navLinkClass = (href) => {
+  const navLinkClass = (href, tone = 'primary') => {
     const active = pathname === href;
+    const tones = {
+      primary: {
+        active: 'text-[#D99F5C] dark:text-[#E5AE6C] border-[#D99F5C] dark:border-[#E5AE6C]',
+        idle: 'hover:text-[#D99F5C] dark:hover:text-[#E5AE6C]',
+      },
+      secondary: {
+        active: 'text-[#B7791F] dark:text-[#E5AE6C] border-[#E5AE6C] dark:border-[#E5AE6C]',
+        idle: 'hover:text-[#B7791F] dark:hover:text-[#E5AE6C]',
+      },
+      terracotta: {
+        active: 'text-[#C45D45] dark:text-[#D9775F] border-[#D9775F] dark:border-[#D9775F]',
+        idle: 'hover:text-[#C45D45] dark:hover:text-[#D9775F]',
+      },
+    };
+    const t = tones[tone] || tones.primary;
     return active
-      ? 'px-gutter-sm py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-primary dark:border-dark-primary font-label text-label-md whitespace-nowrap transition-colors duration-state-change'
-      : 'px-gutter-sm py-gutter-sm rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change whitespace-nowrap';
+      ? `px-gutter-sm py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container border font-label text-label-md whitespace-nowrap transition-colors duration-state-change ${t.active}`
+      : `px-gutter-sm py-gutter-sm rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change whitespace-nowrap ${t.idle}`;
   };
 
   const learnerLinks = [
     { href: '/help-requests', label: 'My Requests' },
-    { href: '/help', label: 'Help' },
-    { href: '/assessment', label: 'Become Mentor' },
     { href: '/code-review', label: 'Code Review' },
     { href: '/code-visualization', label: 'Code Visualization' },
+    { href: '/assessment', label: 'Become Mentor' },
+    { href: '/help', label: 'Help' },
   ];
 
   const codeforcesLinks = [
@@ -108,16 +122,22 @@ export function Navbar() {
         </div>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-xs overflow-x-auto">
-          {codeforcesLinks.map((item) => (
-            <Link key={item.href} href={item.href} className={navLinkClass(item.href)}>
-              {item.label}
-            </Link>
-          ))}
-          {activeLinks.map((item) => (
-            <Link key={item.href} href={item.href} className={navLinkClass(item.href)}>
-              {item.label}
-            </Link>
-          ))}
+          {codeforcesLinks.map((item, i) => {
+            const tones = ['primary', 'secondary', 'teal'];
+            return (
+              <Link key={item.href} href={item.href} className={navLinkClass(item.href, tones[i % tones.length])}>
+                {item.label}
+              </Link>
+            );
+          })}
+          {activeLinks.map((item, i) => {
+            const tones = ['teal', 'secondary', 'primary', 'terracotta', 'teal', 'secondary', 'primary'];
+            return (
+              <Link key={item.href} href={item.href} className={navLinkClass(item.href, tones[i % tones.length])}>
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-gutter-sm shrink-0 min-w-0">
@@ -152,8 +172,12 @@ export function Navbar() {
                   onClick={() => setProfileOpen(!profileOpen)}
                   className="flex items-center gap-gutter-sm h-8 text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
                 >
-                  <div className="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md">
-                    {getInitials(user.name)}
+                  <div className="w-8 h-8 rounded-full overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md">
+                    {user.avatar ? (
+                      <img src={user.avatar} alt={user.name || 'Avatar'} className="w-full h-full object-cover" />
+                    ) : (
+                      getInitials(user.name)
+                    )}
                   </div>
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     {profileOpen ? 'expand_less' : 'expand_more'}
@@ -161,34 +185,37 @@ export function Navbar() {
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded shadow-lg overflow-hidden z-50">
+                  <div className="absolute right-0 top-full mt-2 w-56 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-xl shadow-lg overflow-hidden z-50">
                     <div className="p-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
-                      <p className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                      <p className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
                         {user.name}
                       </p>
-                      <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        {user.cfHandle || 'No handle'}
+                      <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                        {user.cfHandle || user.email}
                       </p>
                     </div>
                     <Link
-                      href="/dashboard"
+                      href={user.role === 'MENTOR' ? '/mentor-requests' : user.role === 'ADMIN' ? '/admin' : '/dashboard'}
                       onClick={() => setProfileOpen(false)}
-                      className="block px-4 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                      className="flex items-center gap-2 px-4 py-2.5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
                     >
+                      <span className="material-symbols-outlined text-[18px]">dashboard</span>
                       Dashboard
                     </Link>
                     <Link
-                      href="/learner-profile"
+                      href="/profile"
                       onClick={() => setProfileOpen(false)}
-                      className="block px-4 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                      className="flex items-center gap-2 px-4 py-2.5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
                     >
-                      Profile
+                      <span className="material-symbols-outlined text-[18px]">manage_accounts</span>
+                      Profile &amp; Settings
                     </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full text-left px-4 py-2 font-label text-label-md text-light-secondary dark:text-dark-secondary hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                      className="w-full flex items-center gap-2 text-left px-4 py-2.5 font-label text-label-md text-light-error dark:text-dark-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
                     >
+                      <span className="material-symbols-outlined text-[18px]">logout</span>
                       Logout
                     </button>
                   </div>
@@ -222,39 +249,45 @@ export function Navbar() {
       {mobileOpen && (
         <div className="md:hidden py-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
           <nav aria-label="Mobile" className="flex flex-col gap-gutter-xs">
-            {codeforcesLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={navLinkClass(item.href)}
-              >
-                {item.label}
-              </Link>
-            ))}
-            {activeLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={navLinkClass(item.href)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {codeforcesLinks.map((item, i) => {
+              const tones = ['primary', 'secondary', 'teal'];
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={navLinkClass(item.href, tones[i % tones.length])}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            {activeLinks.map((item, i) => {
+              const tones = ['teal', 'secondary', 'primary', 'terracotta', 'teal', 'secondary', 'primary'];
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={navLinkClass(item.href, tones[i % tones.length])}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             {user && (
               <>
                 <Link
                   href="/saved-problems"
                   onClick={() => setMobileOpen(false)}
-                  className={navLinkClass('/saved-problems')}
+                  className={navLinkClass('/saved-problems', 'terracotta')}
                 >
                   Saved Problems
                 </Link>
                 <Link
                   href="/ask-help"
                   onClick={() => setMobileOpen(false)}
-                  className={navLinkClass('/ask-help')}
+                  className={navLinkClass('/ask-help', 'secondary')}
                 >
                   Ask for Help
                 </Link>
@@ -265,8 +298,12 @@ export function Navbar() {
           {user ? (
             <div className="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-gutter-sm">
-                <div className="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md">
-                  {getInitials(user.name)}
+                <div className="w-8 h-8 rounded-full overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md">
+                  {user.avatar ? (
+                    <img src={user.avatar} alt={user.name || 'Avatar'} className="w-full h-full object-cover" />
+                  ) : (
+                    getInitials(user.name)
+                  )}
                 </div>
                 <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                   {user.cfHandle || user.name}

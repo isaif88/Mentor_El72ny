@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiError } from '../../lib/api';
@@ -110,6 +111,12 @@ export default function LearnerProfilePage() {
             <Button type="submit" disabled={loading} className="mt-gutter-xs w-full">
               {loading ? <Spinner size="sm" /> : 'Continue to Handle Verification'}
             </Button>
+            <Link
+              href="/profile"
+              className="text-center font-label text-label-md text-light-primary dark:text-dark-primary hover:underline mt-1"
+            >
+              Open Full Profile &amp; Photo Settings →
+            </Link>
           </form>
         </div>
       </div>

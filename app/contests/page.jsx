@@ -7,6 +7,13 @@ import { RouteGuard } from '../../components/RouteGuard.jsx';
 
 export default function ContestsPage() {
   const [filter, setFilter] = useState('all');
+  const [registeredIds, setRegisteredIds] = useState([]);
+
+  const toggleRegister = (id) => {
+    setRegisteredIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   // Mock data - Codeforces-style contests
   const contests = [
@@ -145,8 +152,16 @@ export default function ContestsPage() {
                     {new Date(contest.startTime).toLocaleString()}
                   </p>
                   {contest.status === 'upcoming' && (
-                    <button className="px-4 py-2 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors">
-                      Register
+                    <button
+                      type="button"
+                      onClick={() => toggleRegister(contest.id)}
+                      className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors cursor-pointer ${
+                        registeredIds.includes(contest.id)
+                          ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
+                          : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container'
+                      }`}
+                    >
+                      {registeredIds.includes(contest.id) ? 'Registered ✓' : 'Register'}
                     </button>
                   )}
                 </div>

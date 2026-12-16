@@ -76,7 +76,7 @@ export default function MentorPerformancePage() {
                 <span className="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Average Rating
                 </span>
-                <b className="block font-code text-[34px] font-light-primary dark:text-dark-primary">
+                <b className="block font-code text-[34px] font-light text-light-primary dark:text-dark-primary">
                   {performance.averageRating || 'N/A'}
                 </b>
               </div>
@@ -84,7 +84,7 @@ export default function MentorPerformancePage() {
                 <span className="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Total Reviews
                 </span>
-                <b className="block font-code text-[34px] font-light-on-surface dark:text-dark-on-surface">
+                <b className="block font-code text-[34px] font-light text-light-on-surface dark:text-dark-on-surface">
                   {performance.totalReviews || 0}
                 </b>
               </div>
@@ -92,7 +92,7 @@ export default function MentorPerformancePage() {
                 <span className="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Response Time
                 </span>
-                <b className="block font-code text-[34px] font-light-on-surface dark:text-dark-on-surface">
+                <b className="block font-code text-[34px] font-light text-light-on-surface dark:text-dark-on-surface">
                   {performance.avgResponseTime || 'N/A'}
                 </b>
               </div>
@@ -100,7 +100,7 @@ export default function MentorPerformancePage() {
                 <span className="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Completion Rate
                 </span>
-                <b className="block font-code text-[34px] font-light-on-surface dark:text-dark-on-surface">
+                <b className="block font-code text-[34px] font-light text-light-on-surface dark:text-dark-on-surface">
                   {performance.completionRate || 0}%
                 </b>
               </div>

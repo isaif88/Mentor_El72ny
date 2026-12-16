@@ -23,6 +23,18 @@ export default function AdminPage() {
   const [toggleLoading, setToggleLoading] = useState(false);
 
   useEffect(() => {
+    const syncTabFromHash = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (['mentors', 'learners', 'assessments'].includes(hash)) {
+        setActiveTab(hash);
+      }
+    };
+    syncTabFromHash();
+    window.addEventListener('hashchange', syncTabFromHash);
+    return () => window.removeEventListener('hashchange', syncTabFromHash);
+  }, []);
+
+  useEffect(() => {
     fetchData();
   }, [activeTab]);
 

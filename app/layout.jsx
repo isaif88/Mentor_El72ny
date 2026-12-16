@@ -3,6 +3,7 @@ import { AuthProvider } from '../context/AuthContext.jsx';
 import { ContestModeProvider } from '../context/ContestModeContext.jsx';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
 import { Navbar } from '../components/Navbar.jsx';
+import { Footer } from '../components/Footer.jsx';
 import { ContestBanner } from '../components/ContestBanner.jsx';
 
 export const metadata = {
@@ -36,7 +37,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body transition-colors duration-state-change overflow-x-hidden"
+        className="min-h-screen flex flex-col bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body transition-colors duration-state-change overflow-x-hidden"
         suppressHydrationWarning
       >
         <ThemeProvider>
@@ -47,6 +48,7 @@ export default function RootLayout({ children }) {
               <main className="flex-1 flex flex-col">
                 {children}
               </main>
+              <Footer />
             </ContestModeProvider>
           </AuthProvider>
         </ThemeProvider>
