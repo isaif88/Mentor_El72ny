@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button } from '../../components/Button.jsx';
+import { Card, CardHeader, CardTitle, CardContent } from '../../components/Card.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';

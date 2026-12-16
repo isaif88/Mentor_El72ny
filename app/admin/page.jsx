@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { api, ApiError } from '../../lib/api';
 import { useContestMode } from '../../context/ContestModeContext.jsx';
 import { Button } from '../../components/Button.jsx';
+import { Card, CardHeader, CardTitle, CardContent } from '../../components/Card.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
