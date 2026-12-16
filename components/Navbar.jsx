@@ -62,8 +62,6 @@ export function Navbar() {
     { href: 'https://codeforces.com/', label: 'Home', external: true },
     { href: 'https://codeforces.com/contests', label: 'Contests', external: true },
     { href: 'https://codeforces.com/problemset', label: 'Problemset', external: true },
-    { href: 'https://codeforces.com/ratings', label: 'Rating', external: true },
-    { href: 'https://codeforces.com/groups/my', label: 'Groups', external: true },
     { href: 'https://codeforces.com/help', label: 'Help', external: true },
   ];
 
@@ -91,7 +89,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg transition-colors duration-state-change">
-      <div className="max-w-[1440px] mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md">
+      <div className="max-w-[1440px] mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md overflow-hidden">
         <div className="flex items-center gap-gutter-sm shrink-0">
           <Link href="/" className="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer">
             <span className="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-title-lg" aria-hidden="true">
@@ -103,7 +101,7 @@ export function Navbar() {
           </Link>
         </div>
 
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-xs">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-xs overflow-x-auto">
           {codeforcesLinks.map((item) => (
             <a
               key={item.href}
@@ -186,6 +184,24 @@ export function Navbar() {
                     >
                       Profile
                     </Link>
+                    <a
+                      href="https://codeforces.com/ratings"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setProfileOpen(false)}
+                      className="block px-4 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                    >
+                      Rating
+                    </a>
+                    <a
+                      href="https://codeforces.com/groups/my"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setProfileOpen(false)}
+                      className="block px-4 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                    >
+                      Groups
+                    </a>
                     <button
                       type="button"
                       onClick={handleLogout}
