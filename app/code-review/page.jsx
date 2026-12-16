@@ -37,7 +37,7 @@ export default function CodeReviewPage() {
   if (loading) {
     return (
       <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
-        <div className="max-w-[1440px] mx-auto px-gutter-lg py-section">
+        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
           <div className="flex justify-center py-12">
             <Spinner size="lg" />
           </div>
@@ -49,7 +49,7 @@ export default function CodeReviewPage() {
   if (error) {
     return (
       <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
-        <div className="max-w-[1440px] mx-auto px-gutter-lg py-section">
+        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
           <ErrorMessage error={error} />
         </div>
       </RouteGuard>
@@ -58,7 +58,7 @@ export default function CodeReviewPage() {
 
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
-      <div className="max-w-[1440px] mx-auto px-gutter-lg py-section">
+      <div className="max-w-7xl mx-auto px-gutter-lg py-section">
         <div className="mb-8 flex items-center justify-between">
           <div>
             <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-2">

@@ -106,7 +106,7 @@ export default function RequestDetailPage() {
   if (loading) {
     return (
       <RouteGuard allowedRoles={['LEARNER']}>
-        <div className="max-w-[1440px] w-full mx-auto px-gutter-lg py-section flex justify-center">
+        <div className="max-w-7xl w-full mx-auto px-gutter-lg py-section flex justify-center">
           <Spinner size="lg" />
         </div>
       </RouteGuard>
@@ -116,7 +116,7 @@ export default function RequestDetailPage() {
   if (error || !request) {
     return (
       <RouteGuard allowedRoles={['LEARNER']}>
-        <div className="max-w-[1440px] w-full mx-auto px-gutter-lg py-section flex flex-col gap-gutter-md">
+        <div className="max-w-7xl w-full mx-auto px-gutter-lg py-section flex flex-col gap-gutter-md">
           <ErrorMessage error={error || { message: 'Request not found' }} />
           <div>
             <Button variant="outline" onClick={() => router.push('/help-requests')}>
@@ -136,7 +136,7 @@ export default function RequestDetailPage() {
 
   return (
     <RouteGuard allowedRoles={['LEARNER']}>
-      <div className="flex-1 max-w-[1440px] w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <div className="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
         {/* Top Request Header Bar */}
         <section className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">

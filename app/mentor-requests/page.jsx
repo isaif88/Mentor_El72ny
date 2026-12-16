@@ -74,7 +74,7 @@ export default function MentorRequestsPage() {
 
   return (
     <RouteGuard allowedRoles={['MENTOR']}>
-      <div className="flex-1 max-w-[1440px] w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <div className="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
         <section className="flex flex-wrap items-end justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">

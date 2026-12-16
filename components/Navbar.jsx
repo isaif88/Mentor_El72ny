@@ -88,7 +88,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg transition-colors duration-state-change">
-      <div className="max-w-[1440px] mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md overflow-hidden">
+      <div className="max-w-7xl mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md overflow-hidden">
         <div className="flex items-center gap-gutter-sm shrink-0">
           <Link href="/" className="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer">
             <span className="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-title-lg" aria-hidden="true">
@@ -154,7 +154,7 @@ export function Navbar() {
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-48 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded shadow-lg overflow-hidden">
+                  <div className="absolute right-0 top-full mt-2 w-56 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded shadow-lg overflow-hidden z-50">
                     <div className="p-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
                       <p className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                         {user.name}

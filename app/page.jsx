@@ -27,7 +27,7 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="flex-1 max-w-[1440px] w-full mx-auto px-gutter-lg py-section flex flex-col gap-section">
+    <div className="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section flex flex-col gap-section">
       {/* Hero */}
       <section className="text-center py-8">
         <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface mb-4">
