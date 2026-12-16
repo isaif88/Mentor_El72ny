@@ -90,3 +90,16 @@
   direction: ltr;
   vertical-align: middle;
 }
+
+@keyframes fi {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fi {
+  animation: fi 1s ease;
+}

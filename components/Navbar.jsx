@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useContestMode } from '../context/ContestModeContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
@@ -24,10 +24,23 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleLogout = () => {
     logout();
     setMobileOpen(false);
+    setProfileOpen(false);
     router.push('/login');
   };
 
@@ -39,10 +52,8 @@ export function Navbar() {
   };
 
   const learnerLinks = [
-    { href: '/dashboard', label: 'Learner Dashboard' },
+    { href: '/dashboard', label: 'Dashboard' },
     { href: '/help-requests', label: 'My Requests' },
-    { href: '/ask-help', label: 'Ask for Help' },
-    { href: '/link-handle', label: 'Verify Handle' },
   ];
 
   const mentorLinks = [
@@ -50,12 +61,7 @@ export function Navbar() {
   ];
 
   const adminLinks = [
-    { href: '/admin', label: 'Committee' },
-  ];
-
-  const guestLinks = [
-    { href: '/#how-it-works', label: 'How it works' },
-    { href: '/#security', label: 'Security & Contest Mode' },
+    { href: '/admin', label: 'Admin' },
   ];
 
   const activeLinks =
@@ -65,18 +71,7 @@ export function Navbar() {
       ? mentorLinks
       : user?.role === 'ADMIN'
       ? adminLinks
-      : guestLinks;
-
-  const roleBadgeLabel =
-    user?.role === 'LEARNER'
-      ? user.cfVerified
-        ? `CF ${user.cfRating || 'Synced'} · Verified`
-        : 'Learner'
-      : user?.role === 'MENTOR'
-      ? 'Verified Mentor'
-      : user?.role === 'ADMIN'
-      ? 'ICPC Committee'
-      : '';
+      : [];
 
   return (
     <header className="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg transition-colors duration-state-change">
@@ -90,9 +85,6 @@ export function Navbar() {
               Mentor El72ny
             </span>
           </Link>
-          <span className="hidden sm:inline-block px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm whitespace-nowrap">
-            BATU ICPC
-          </span>
         </div>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-xs">
@@ -114,44 +106,70 @@ export function Navbar() {
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               {isDark ? 'light_mode' : 'dark_mode'}
             </span>
-            <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
           </button>
 
-          {user && (
-            <span
-              role="status"
-              className={`hidden lg:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border shrink-0 whitespace-nowrap ${
-                contestMode
-                  ? 'bg-warning-container text-on-warning-container border-warning'
-                  : 'bg-success-container text-on-success-container border-success'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                {contestMode ? 'lock_clock' : 'shield'}
-              </span>
-              <span className="font-label text-label-md whitespace-nowrap">
-                {contestMode ? 'Contest Mode: Live' : 'Contest Mode: Off'}
-              </span>
-            </span>
-          )}
-
           {user ? (
-            <div className="hidden md:flex items-center gap-gutter-sm pl-gutter-sm border-l border-light-outline-variant dark:border-dark-outline-variant shrink-0">
-              <div className="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md shrink-0">
-                {getInitials(user.name)}
+            <>
+              {/* Saved Problems & Ask for Help */}
+              <div className="hidden md:flex items-center gap-gutter-sm">
+                <Link href="/saved-problems" className={navLinkClass('/saved-problems')}>
+                  Saved Problems
+                </Link>
+                <Link href="/ask-help" className={navLinkClass('/ask-help')}>
+                  Ask for Help
+                </Link>
               </div>
-              <div className="flex flex-col leading-tight">
-                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
-                  {user.cfHandle || user.name}
-                </span>
-                <span className="font-code text-code-sm text-light-primary dark:text-dark-primary tabular-nums whitespace-nowrap">
-                  {roleBadgeLabel}
-                </span>
+
+              {/* Profile Dropdown */}
+              <div className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  className="flex items-center gap-gutter-sm h-8 text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
+                >
+                  <div className="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md">
+                    {getInitials(user.name)}
+                  </div>
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    {profileOpen ? 'expand_less' : 'expand_more'}
+                  </span>
+                </button>
+
+                {profileOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-48 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded shadow-lg overflow-hidden">
+                    <div className="p-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
+                      <p className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                        {user.name}
+                      </p>
+                      <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {user.cfHandle || 'No handle'}
+                      </p>
+                    </div>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setProfileOpen(false)}
+                      className="block px-4 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                    >
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/learner-profile"
+                      onClick={() => setProfileOpen(false)}
+                      className="block px-4 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                    >
+                      Profile
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2 font-label text-label-md text-light-secondary dark:text-dark-secondary hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
-              <Button variant="outline" size="sm" onClick={handleLogout}>
-                Logout
-              </Button>
-            </div>
+            </>
           ) : (
             <div className="hidden md:flex items-center gap-gutter-sm">
               <Link href="/login">
@@ -189,6 +207,24 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
+            {user && (
+              <>
+                <Link
+                  href="/saved-problems"
+                  onClick={() => setMobileOpen(false)}
+                  className={navLinkClass('/saved-problems')}
+                >
+                  Saved Problems
+                </Link>
+                <Link
+                  href="/ask-help"
+                  onClick={() => setMobileOpen(false)}
+                  className={navLinkClass('/ask-help')}
+                >
+                  Ask for Help
+                </Link>
+              </>
+            )}
           </nav>
 
           {user ? (
@@ -197,14 +233,9 @@ export function Navbar() {
                 <div className="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md">
                   {getInitials(user.name)}
                 </div>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                    {user.cfHandle || user.name}
-                  </span>
-                  <span className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    {roleBadgeLabel}
-                  </span>
-                </div>
+                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                  {user.cfHandle || user.name}
+                </span>
               </div>
               <Button variant="outline" size="sm" onClick={handleLogout}>
                 Logout
