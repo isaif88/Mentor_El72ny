@@ -45,7 +45,7 @@ export function Navbar() {
   };
 
   const navLinkClass = (href) => {
-    const active = pathname === href || (href !== '/' && pathname?.startsWith(href));
+    const active = pathname === href;
     return active
       ? 'px-gutter-sm py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-primary dark:border-dark-primary font-label text-label-md whitespace-nowrap transition-colors duration-state-change'
       : 'px-gutter-sm py-gutter-sm rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change whitespace-nowrap';
