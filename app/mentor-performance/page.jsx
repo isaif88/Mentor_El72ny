@@ -38,7 +38,7 @@ export default function MentorPerformancePage() {
   if (loading) {
     return (
       <RouteGuard allowedRoles={['MENTOR']}>
-        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
           <div className="flex justify-center py-12">
             <Spinner size="lg" />
           </div>
@@ -50,7 +50,7 @@ export default function MentorPerformancePage() {
   if (error) {
     return (
       <RouteGuard allowedRoles={['MENTOR']}>
-        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
           <ErrorMessage error={error} />
         </div>
       </RouteGuard>
@@ -59,7 +59,7 @@ export default function MentorPerformancePage() {
 
   return (
     <RouteGuard allowedRoles={['MENTOR']}>
-      <div className="max-w-7xl mx-auto px-gutter-lg py-section">
+      <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
         <div className="mb-8">
           <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-2">
             Mentor Performance

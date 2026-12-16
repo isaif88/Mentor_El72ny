@@ -64,7 +64,7 @@ export default function CodeVisualizationPage() {
 
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
-      <div className="max-w-7xl mx-auto px-gutter-lg py-section">
+      <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
         <div className="mb-8">
           <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-2">
             Code Visualization
