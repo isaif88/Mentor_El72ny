@@ -65,6 +65,7 @@ export function Navbar() {
   ];
 
   const codeforcesLinks = [
+    { href: '/', label: 'Home' },
     { href: '/contests', label: 'Contests' },
     { href: '/problemset', label: 'Problemset' },
   ];

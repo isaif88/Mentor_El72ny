@@ -6,14 +6,14 @@ import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
 export default function ContestsPage() {
-  const [filter, setFilter] = useState('upcoming');
+  const [filter, setFilter] = useState('all');
 
-  // Mock data - will be replaced by backend when ready
+  // Mock data - Codeforces-style contests
   const contests = [
     {
       id: 1,
-      name: 'Codeforces Round 900',
-      startTime: '2024-01-20T17:35:00Z',
+      name: 'Codeforces Round 900 (Div. 2)',
+      startTime: '2026-12-20T18:00:00Z',
       duration: '2:00',
       status: 'upcoming',
       participants: 0,
@@ -21,30 +21,48 @@ export default function ContestsPage() {
     {
       id: 2,
       name: 'Educational Codeforces Round 150',
-      startTime: '2024-01-25T14:35:00Z',
+      startTime: '2026-12-25T14:00:00Z',
       duration: '2:00',
       status: 'upcoming',
       participants: 0,
     },
     {
       id: 3,
-      name: 'Codeforces Round 899',
-      startTime: '2024-01-15T17:35:00Z',
-      duration: '2:00',
+      name: 'Codeforces Round 899 (Div. 1 + Div. 2)',
+      startTime: '2026-12-15T17:35:00Z',
+      duration: '2:30',
       status: 'finished',
       participants: 25000,
     },
     {
       id: 4,
-      name: 'Codeforces Round 898',
-      startTime: '2024-01-10T17:35:00Z',
+      name: 'Codeforces Round 898 (Div. 2)',
+      startTime: '2026-12-10T17:35:00Z',
       duration: '2:00',
       status: 'finished',
       participants: 23000,
     },
+    {
+      id: 5,
+      name: 'ICPC 2026 Regional',
+      startTime: '2026-12-18T10:00:00Z',
+      duration: '5:00',
+      status: 'live',
+      participants: 150,
+    },
+    {
+      id: 6,
+      name: 'Codeforces Round 897 (Div. 2)',
+      startTime: '2026-12-05T17:35:00Z',
+      duration: '2:00',
+      status: 'finished',
+      participants: 21000,
+    },
   ];
 
-  const filteredContests = contests.filter(c => c.status === filter);
+  const filteredContests = filter === 'all'
+    ? contests
+    : contests.filter(c => c.status === filter);
 
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
@@ -60,6 +78,16 @@ export default function ContestsPage() {
 
         <div className="mb-6 flex gap-4">
           <button
+            onClick={() => setFilter('all')}
+            className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors ${
+              filter === 'all'
+                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+            }`}
+          >
+            All
+          </button>
+          <button
             onClick={() => setFilter('upcoming')}
             className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors ${
               filter === 'upcoming'
@@ -68,6 +96,16 @@ export default function ContestsPage() {
             }`}
           >
             Upcoming
+          </button>
+          <button
+            onClick={() => setFilter('live')}
+            className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors ${
+              filter === 'live'
+                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+            }`}
+          >
+            Live
           </button>
           <button
             onClick={() => setFilter('finished')}
