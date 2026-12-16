@@ -52,8 +52,16 @@ export function Navbar() {
   };
 
   const learnerLinks = [
-    { href: '/dashboard', label: 'Dashboard' },
     { href: '/help-requests', label: 'My Requests' },
+  ];
+
+  const codeforcesLinks = [
+    { href: 'https://codeforces.com/', label: 'Home', external: true },
+    { href: 'https://codeforces.com/contests', label: 'Contests', external: true },
+    { href: 'https://codeforces.com/problemset', label: 'Problemset', external: true },
+    { href: 'https://codeforces.com/ratings', label: 'Rating', external: true },
+    { href: 'https://codeforces.com/groups/my', label: 'Groups', external: true },
+    { href: 'https://codeforces.com/help', label: 'Help', external: true },
   ];
 
   const mentorLinks = [
@@ -88,6 +96,17 @@ export function Navbar() {
         </div>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-xs">
+          {codeforcesLinks.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-gutter-sm py-gutter-sm rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change whitespace-nowrap"
+            >
+              {item.label}
+            </a>
+          ))}
           {activeLinks.map((item) => (
             <Link key={item.href} href={item.href} className={navLinkClass(item.href)}>
               {item.label}
@@ -197,6 +216,18 @@ export function Navbar() {
       {mobileOpen && (
         <div className="md:hidden py-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
           <nav aria-label="Mobile" className="flex flex-col gap-gutter-xs">
+            {codeforcesLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="px-gutter-sm py-gutter-sm rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change whitespace-nowrap"
+              >
+                {item.label}
+              </a>
+            ))}
             {activeLinks.map((item) => (
               <Link
                 key={item.href}
