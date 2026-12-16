@@ -1,73 +1,74 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { api, ApiError } from '../../lib/api';
+import { useState } from 'react';
 import { Spinner } from '../../components/Spinner.jsx';
-import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
 export default function ProblemsetPage() {
   const [selectedTopic, setSelectedTopic] = useState('all');
-  const [topics, setTopics] = useState([]);
-  const [problems, setProblems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchTopics();
-    fetchProblems();
-  }, [selectedTopic]);
+  // Mock data - will be replaced by backend when ready
+  const topics = [
+    { id: 'all', name: 'All Topics' },
+    { id: 'dp', name: 'Dynamic Programming' },
+    { id: 'graphs', name: 'Graphs' },
+    { id: 'binary-search', name: 'Binary Search' },
+    { id: 'math', name: 'Math' },
+    { id: 'greedy', name: 'Greedy' },
+  ];
 
-  const fetchTopics = async () => {
-    try {
-      const response = await api.get('/topics');
-      setTopics([{ id: 'all', name: 'All Topics' }, ...(response.items || [])]);
-    } catch (err) {
-      console.error('Failed to fetch topics:', err);
-    }
-  };
+  const problems = [
+    {
+      id: 1,
+      contestId: 1791,
+      index: 'C',
+      name: 'Prepend and Append',
+      rating: 800,
+      tags: ['strings', 'simulation'],
+      solved: true,
+    },
+    {
+      id: 2,
+      contestId: 1791,
+      index: 'D',
+      name: 'Distinct Split',
+      rating: 1100,
+      tags: ['strings', 'dp'],
+      solved: false,
+    },
+    {
+      id: 3,
+      contestId: 1790,
+      index: 'C',
+      name: 'Premutation',
+      rating: 1200,
+      tags: ['constructive'],
+      solved: false,
+    },
+    {
+      id: 4,
+      contestId: 1790,
+      index: 'D',
+      name: 'Matryoshkas',
+      rating: 1300,
+      tags: ['greedy', 'implementation'],
+      solved: false,
+    },
+    {
+      id: 5,
+      contestId: 1789,
+      index: 'C',
+      name: 'Serval and Inversion Magic',
+      rating: 1500,
+      tags: ['dp', 'graphs'],
+      solved: false,
+    },
+  ];
 
-  const fetchProblems = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const topicParam = selectedTopic === 'all' ? '' : `?topic=${selectedTopic}`;
-      const response = await api.get(`/problemset${topicParam}`);
-      setProblems(response.items || []);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err);
-      } else {
-        setError({ message: 'Failed to fetch problems' });
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
-        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
-          <div className="flex justify-center py-12">
-            <Spinner size="lg" />
-          </div>
-        </div>
-      </RouteGuard>
-    );
-  }
-
-  if (error) {
-    return (
-      <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
-        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
-          <ErrorMessage error={error} />
-        </div>
-      </RouteGuard>
-    );
-  }
+  const filteredProblems = selectedTopic === 'all'
+    ? problems
+    : problems.filter(p => p.tags.includes(selectedTopic));
 
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
@@ -97,7 +98,7 @@ export default function ProblemsetPage() {
           ))}
         </div>
 
-        {problems.length > 0 ? (
+        {filteredProblems.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -117,7 +118,7 @@ export default function ProblemsetPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-                {problems.map((problem) => (
+                {filteredProblems.map((problem) => (
                   <tr key={problem.id} className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors">
                     <td className="px-4 py-3">
                       {problem.solved ? (
@@ -143,7 +144,7 @@ export default function ProblemsetPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1 flex-wrap">
-                        {problem.tags?.map((tag) => (
+                        {problem.tags.map((tag) => (
                           <span key={tag} className="px-2 py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
                             {tag}
                           </span>

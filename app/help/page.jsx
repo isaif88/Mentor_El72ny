@@ -1,63 +1,63 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { api, ApiError } from '../../lib/api';
+import { useState } from 'react';
 import { Spinner } from '../../components/Spinner.jsx';
-import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
 export default function HelpPage() {
   const [activeCategory, setActiveCategory] = useState('getting-started');
-  const [categories, setCategories] = useState([]);
-  const [helpContent, setHelpContent] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchHelpContent();
-  }, [activeCategory]);
+  // Mock data - will be replaced by backend when ready
+  const categories = [
+    { id: 'getting-started', name: 'Getting Started' },
+    { id: 'account', name: 'Account' },
+    { id: 'mentoring', name: 'Mentoring' },
+    { id: 'codeforces', name: 'Codeforces' },
+  ];
 
-  const fetchHelpContent = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await api.get('/help');
-      setCategories(response.categories || []);
-      setHelpContent(response.content || {});
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err);
-      } else {
-        setError({ message: 'Failed to fetch help content' });
-      }
-    } finally {
-      setLoading(false);
-    }
+  const helpContent = {
+    'getting-started': [
+      {
+        question: 'How do I link my Codeforces account?',
+        answer: 'Go to your profile page and click "Link Handle". Enter your Codeforces handle and solve a verification problem to confirm ownership.',
+      },
+      {
+        question: 'What is the dashboard?',
+        answer: 'The dashboard shows your skill profile, learning path, upsolve list, resources, and recent activity. It helps you track your progress.',
+      },
+    ],
+    'account': [
+      {
+        question: 'How do I become a mentor?',
+        answer: 'Complete the assessment from the "Become Mentor" link in the navbar. The assessment tests your algorithm knowledge and mentoring skills.',
+      },
+      {
+        question: 'How do I change my password?',
+        answer: 'Go to your profile page and click "Change Password". Enter your current password and new password to update.',
+      },
+    ],
+    'mentoring': [
+      {
+        question: 'How do I ask for help?',
+        answer: 'Click "Ask for Help" in the navbar. Select the problem you need help with, paste your code, and describe your issue.',
+      },
+      {
+        question: 'How does the hint system work?',
+        answer: 'Mentors provide progressive hints (1 nudge, 2 concept, 3 approach, 4 live session). You only see hints after the mentor approves them.',
+      },
+    ],
+    'codeforces': [
+      {
+        question: 'What is an upsolve list?',
+        answer: 'The upsolve list contains problems you failed to solve during contests. You can mark them as solved after you solve them later.',
+      },
+      {
+        question: 'How does the skill analysis work?',
+        answer: 'We analyze your Codeforces submissions and problem performance to determine your strength in each topic (DP, graphs, math, etc.).',
+      },
+    ],
   };
-
-  if (loading) {
-    return (
-      <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
-        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
-          <div className="flex justify-center py-12">
-            <Spinner size="lg" />
-          </div>
-        </div>
-      </RouteGuard>
-    );
-  }
-
-  if (error) {
-    return (
-      <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
-        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
-          <ErrorMessage error={error} />
-        </div>
-      </RouteGuard>
-    );
-  }
 
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>

@@ -1,61 +1,50 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { api, ApiError } from '../../lib/api';
+import { useState } from 'react';
 import { Spinner } from '../../components/Spinner.jsx';
-import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
 export default function ContestsPage() {
   const [filter, setFilter] = useState('upcoming');
-  const [contests, setContests] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchContests();
-  }, [filter]);
+  // Mock data - will be replaced by backend when ready
+  const contests = [
+    {
+      id: 1,
+      name: 'Codeforces Round 900',
+      startTime: '2024-01-20T17:35:00Z',
+      duration: '2:00',
+      status: 'upcoming',
+      participants: 0,
+    },
+    {
+      id: 2,
+      name: 'Educational Codeforces Round 150',
+      startTime: '2024-01-25T14:35:00Z',
+      duration: '2:00',
+      status: 'upcoming',
+      participants: 0,
+    },
+    {
+      id: 3,
+      name: 'Codeforces Round 899',
+      startTime: '2024-01-15T17:35:00Z',
+      duration: '2:00',
+      status: 'finished',
+      participants: 25000,
+    },
+    {
+      id: 4,
+      name: 'Codeforces Round 898',
+      startTime: '2024-01-10T17:35:00Z',
+      duration: '2:00',
+      status: 'finished',
+      participants: 23000,
+    },
+  ];
 
-  const fetchContests = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await api.get(`/contests?status=${filter}`);
-      setContests(response.items || []);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err);
-      } else {
-        setError({ message: 'Failed to fetch contests' });
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
-        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
-          <div className="flex justify-center py-12">
-            <Spinner size="lg" />
-          </div>
-        </div>
-      </RouteGuard>
-    );
-  }
-
-  if (error) {
-    return (
-      <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
-        <div className="max-w-7xl mx-auto px-gutter-lg py-section">
-          <ErrorMessage error={error} />
-        </div>
-      </RouteGuard>
-    );
-  }
+  const filteredContests = contests.filter(c => c.status === filter);
 
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
@@ -92,9 +81,9 @@ export default function ContestsPage() {
           </button>
         </div>
 
-        {contests.length > 0 ? (
+        {filteredContests.length > 0 ? (
           <div className="space-y-4">
-            {contests.map((contest) => (
+            {filteredContests.map((contest) => (
               <div key={contest.id} className="p-6 bg-light-surface dark:bg-dark-surface rounded-xl border border-light-outline-variant dark:border-dark-outline-variant">
                 <div className="flex items-center justify-between mb-4">
                   <div>
