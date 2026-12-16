@@ -586,7 +586,7 @@ export default function LandingPage() {
 
       {/* FINAL CTA */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16">
-        <div className="rounded-full bg-[#0F766E] dark:bg-[#0B211E] border border-[#0F766E]/40 p-8 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 text-[#E7F0F0]">
+        <div className="rounded-full bg-gradient-to-r from-[#2E7D74] via-[#7EA99B] to-[#2E7D74] dark:from-[#3FA093] dark:via-[#8FBCAD] dark:to-[#3FA093] border border-[#2E7D74]/40 dark:border-[#3FA093]/40 p-8 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 text-white shadow-2xl">
           <div className="max-w-2xl">
             <h2 className="font-headline text-3xl lg:text-4xl font-bold mb-3">
               Ready to Turn Every Tough Problem Into an Accepted?
@@ -597,12 +597,12 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-wrap gap-4 shrink-0">
             <Link href={user ? dashboardHref : '/register'}>
-              <button className="px-6 py-3 rounded-lg bg-[#E7F0F0] text-[#07161C] font-label text-label-lg hover:bg-[#8FBCAD] transition-colors cursor-pointer">
+              <button className="px-6 py-3 rounded-lg bg-white text-[#2E7D74] dark:text-[#3FA093] font-label text-label-lg hover:bg-[#E7F0F0]/90 transition-colors cursor-pointer shadow-lg">
                 {user ? 'Open Dashboard' : 'Create Free Account'}
               </button>
             </Link>
             <Link href="/login">
-              <button className="px-6 py-3 rounded-lg bg-transparent border border-[#E7F0F0]/40 text-[#E7F0F0] font-label text-label-lg hover:bg-[#E7F0F0]/10 transition-colors cursor-pointer">
+              <button className="px-6 py-3 rounded-lg bg-transparent border-2 border-white text-white font-label text-label-lg hover:bg-white/20 transition-colors cursor-pointer">
                 Demo Sign-In
               </button>
             </Link>
