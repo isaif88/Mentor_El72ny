@@ -59,10 +59,9 @@ export function Navbar() {
   ];
 
   const codeforcesLinks = [
-    { href: 'https://codeforces.com/', label: 'Home', external: true },
-    { href: 'https://codeforces.com/contests', label: 'Contests', external: true },
-    { href: 'https://codeforces.com/problemset', label: 'Problemset', external: true },
-    { href: 'https://codeforces.com/help', label: 'Help', external: true },
+    { href: '/contests', label: 'Contests' },
+    { href: '/problemset', label: 'Problemset' },
+    { href: '/help', label: 'Help' },
   ];
 
   const mentorLinks = [
@@ -103,15 +102,9 @@ export function Navbar() {
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-xs overflow-x-auto">
           {codeforcesLinks.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-gutter-sm py-gutter-sm rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change whitespace-nowrap"
-            >
+            <Link key={item.href} href={item.href} className={navLinkClass(item.href)}>
               {item.label}
-            </a>
+            </Link>
           ))}
           {activeLinks.map((item) => (
             <Link key={item.href} href={item.href} className={navLinkClass(item.href)}>
@@ -184,24 +177,6 @@ export function Navbar() {
                     >
                       Profile
                     </Link>
-                    <a
-                      href="https://codeforces.com/ratings"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setProfileOpen(false)}
-                      className="block px-4 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
-                    >
-                      Rating
-                    </a>
-                    <a
-                      href="https://codeforces.com/groups/my"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setProfileOpen(false)}
-                      className="block px-4 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
-                    >
-                      Groups
-                    </a>
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -241,16 +216,14 @@ export function Navbar() {
         <div className="md:hidden py-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
           <nav aria-label="Mobile" className="flex flex-col gap-gutter-xs">
             {codeforcesLinks.map((item) => (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
-                className="px-gutter-sm py-gutter-sm rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change whitespace-nowrap"
+                className={navLinkClass(item.href)}
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
             {activeLinks.map((item) => (
               <Link
