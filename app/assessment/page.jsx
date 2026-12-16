@@ -22,7 +22,7 @@ export default function AssessmentPage() {
         stream.getTracks().forEach(track => track.stop());
         setCameraPermission(true);
       } catch (err) {
-        console.error('Camera permission denied');
+        // Camera permission not granted - continue anyway
       }
 
       // Request screen permission
@@ -31,12 +31,12 @@ export default function AssessmentPage() {
         stream.getTracks().forEach(track => track.stop());
         setScreenPermission(true);
       } catch (err) {
-        console.error('Screen permission denied');
+        // Screen permission not granted - continue anyway
       }
 
       setStarted(true);
     } catch (err) {
-      console.error('Error starting assessment:', err);
+      // Error starting assessment - continue anyway
     } finally {
       setLoading(false);
     }
