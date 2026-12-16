@@ -54,6 +54,8 @@ export function Navbar() {
   const learnerLinks = [
     { href: '/help-requests', label: 'My Requests' },
     { href: '/assessment', label: 'Become Mentor' },
+    { href: '/code-review', label: 'Code Review' },
+    { href: '/code-visualization', label: 'Code Visualization' },
   ];
 
   const codeforcesLinks = [
@@ -69,6 +71,9 @@ export function Navbar() {
     { href: '/mentor-inbox', label: 'Inbox' },
     { href: '/my-learners', label: 'My Learners' },
     { href: '/mentor-requests', label: 'Workspace' },
+    { href: '/mentor-performance', label: 'Performance' },
+    { href: '/code-review', label: 'Code Review' },
+    { href: '/code-visualization', label: 'Code Visualization' },
   ];
 
   const adminLinks = [

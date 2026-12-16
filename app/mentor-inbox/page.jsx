@@ -25,7 +25,7 @@ export default function MentorInboxPage() {
     setError(null);
 
     try {
-      const response = await api.get(`/help-requests?scope=available&status=${filter === 'all' ? '' : filter}`);
+      const response = await api.get(`/help-requests?scope=mine&status=${filter === 'all' ? '' : filter}`);
       setRequests(response.items || []);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -40,10 +40,27 @@ export default function MentorInboxPage() {
 
   const filterOptions = [
     { value: 'all', label: 'All' },
+    { value: 'unread', label: 'Unread' },
     { value: 'OPEN', label: 'New Requests' },
     { value: 'ASSIGNED', label: 'In Progress' },
     { value: 'ANSWERED', label: 'Completed' },
   ];
+
+  const getPriority = (request) => {
+    if (request.priority === 'URGENT') return 'urgent';
+    if (request.priority === 'HIGH') return 'high';
+    if (request.status === 'OPEN') return 'normal';
+    return 'low';
+  };
+
+  const getPriorityColor = (priority) => {
+    switch (priority) {
+      case 'urgent': return 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container';
+      case 'high': return 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container';
+      case 'normal': return 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container';
+      default: return 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant';
+    }
+  };
 
   if (loading) {
     return (
@@ -75,7 +92,7 @@ export default function MentorInboxPage() {
             Mentor Inbox
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Manage your mentorship requests
+            Smart inbox to manage your mentorship requests
           </p>
         </div>
 
@@ -96,12 +113,14 @@ export default function MentorInboxPage() {
         </div>
 
         {requests.length > 0 ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {requests.map((request) => (
               <Link
                 key={request.id}
                 href={`/workspace/${request.id}`}
-                className="block p-4 bg-light-surface dark:bg-dark-surface rounded-xl border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors"
+                className={`block p-4 bg-light-surface dark:bg-dark-surface rounded-xl border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors ${
+                  !request.read ? 'border-l-4 border-l-light-primary dark:border-l-dark-primary' : ''
+                }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
@@ -117,17 +136,24 @@ export default function MentorInboxPage() {
                       </p>
                     </div>
                   </div>
-                  <span
-                    className={`px-3 py-1 rounded-lg font-label text-label-sm ${
-                      request.status === 'OPEN'
-                        ? 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container'
-                        : request.status === 'ASSIGNED'
-                        ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container'
-                        : 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
-                    }`}
-                  >
-                    {request.status}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`px-2 py-1 rounded-lg font-label text-label-sm ${getPriorityColor(getPriority(request))}`}
+                    >
+                      {getPriority(request).toUpperCase()}
+                    </span>
+                    <span
+                      className={`px-3 py-1 rounded-lg font-label text-label-sm ${
+                        request.status === 'OPEN'
+                          ? 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container'
+                          : request.status === 'ASSIGNED'
+                          ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container'
+                          : 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
+                      }`}
+                    >
+                      {request.status}
+                    </span>
+                  </div>
                 </div>
                 <div className="flex items-center gap-4 mb-2">
                   <p className="font-code text-code-sm text-light-primary dark:text-dark-primary">
@@ -137,9 +163,16 @@ export default function MentorInboxPage() {
                     {request.problem.name}
                   </p>
                 </div>
-                <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {new Date(request.createdAt).toLocaleDateString()}
-                </p>
+                <div className="flex items-center justify-between">
+                  <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {new Date(request.createdAt).toLocaleDateString()} · {request.tags?.join(', ') || 'No tags'}
+                  </p>
+                  {!request.read && (
+                    <span className="px-2 py-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">
+                      New
+                    </span>
+                  )}
+                </div>
               </Link>
             ))}
           </div>
