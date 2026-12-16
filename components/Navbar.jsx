@@ -27,6 +27,10 @@ export function Navbar() {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
 
+  // Hide navbar on dashboard pages
+  const isDashboard = pathname?.startsWith('/dashboard');
+  if (isDashboard) return null;
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (profileRef.current && !profileRef.current.contains(event.target)) {

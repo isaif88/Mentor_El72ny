@@ -12,10 +12,12 @@ export default function DashboardPage() {
 
   // Mock data - Analytics
   const stats = [
-    { label: 'Codeforces Rating', value: user?.cfRating || 'N/A', icon: 'emoji_events' },
-    { label: 'Handle', value: user?.cfHandle || 'N/A', icon: 'person' },
-    { label: 'Total Solved', value: '127', icon: 'check_circle' },
-    { label: 'Active Requests', value: '3', icon: 'question_answer' },
+    { label: 'Codeforces Rating', value: user?.cfRating || 'N/A', icon: 'emoji_events', change: '+50' },
+    { label: 'Handle', value: user?.cfHandle || 'N/A', icon: 'person', change: null },
+    { label: 'Total Solved', value: '127', icon: 'check_circle', change: '+12' },
+    { label: 'Active Requests', value: '3', icon: 'question_answer', change: null },
+    { label: 'Contests Joined', value: '15', icon: 'military_tech', change: '+2' },
+    { label: 'Upsolve Rate', value: '68%', icon: 'trending_up', change: '+5%' },
   ];
 
   const skillProfile = [
@@ -96,16 +98,23 @@ export default function DashboardPage() {
         )}
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {stats.map((stat) => (
             <div key={stat.label} className="p-[22px] rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="material-symbols-outlined text-light-primary dark:text-dark-primary text-[20px]">
-                  {stat.icon}
-                </span>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {stat.label}
-                </span>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-light-primary dark:text-dark-primary text-[20px]">
+                    {stat.icon}
+                  </span>
+                  <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {stat.label}
+                  </span>
+                </div>
+                {stat.change && (
+                  <span className="font-label text-label-sm text-light-success dark:text-dark-success">
+                    {stat.change}
+                  </span>
+                )}
               </div>
               <b className="block font-code text-[34px] font-light text-light-on-surface dark:text-dark-on-surface">
                 {stat.value}
