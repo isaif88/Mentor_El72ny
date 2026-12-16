@@ -66,8 +66,8 @@ export function Navbar() {
     };
     const t = tones[tone] || tones.primary;
     return active
-      ? `px-gutter-sm py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container border font-label text-label-md whitespace-nowrap transition-colors duration-state-change ${t.active}`
-      : `px-gutter-sm py-gutter-sm rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change whitespace-nowrap ${t.idle}`;
+      ? `px-gutter-sm py-gutter-sm rounded-lg bg-light-surface-container dark:bg-dark-surface-container border-2 font-label text-label-md whitespace-nowrap transition-colors duration-state-change ${t.active}`
+      : `px-gutter-sm py-gutter-sm rounded-lg font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:border-2 border-2 border-transparent transition-colors duration-state-change whitespace-nowrap ${t.idle}`;
   };
 
   const learnerLinks = [
