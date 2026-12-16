@@ -18,18 +18,19 @@ function getInitials(name) {
 }
 
 export function Navbar() {
+  const pathname = usePathname();
+
+  // Hide navbar on dashboard pages - must be before hooks
+  const isDashboard = pathname?.startsWith('/dashboard');
+  if (isDashboard) return null;
+
   const { user, logout } = useAuth();
   const { contestMode } = useContestMode();
   const { isDark, toggleTheme } = useTheme();
-  const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
-
-  // Hide navbar on dashboard pages
-  const isDashboard = pathname?.startsWith('/dashboard');
-  if (isDashboard) return null;
 
   useEffect(() => {
     function handleClickOutside(event) {
