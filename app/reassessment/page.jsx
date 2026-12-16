@@ -37,7 +37,7 @@ export default function ReassessmentPage() {
     {
       id: 3,
       type: 'scenario',
-      question: 'A learner is stuck on a DP problem. They understand the recurrence relation but can't implement it. What hint would you give?',
+      question: 'A learner is stuck on a DP problem. They understand the recurrence relation but cannot implement it. What hint would you give?',
       options: [
         'Give them the full solution',
         'Explain how to think about the base case',
