@@ -42,28 +42,28 @@ const WORKFLOW_STEPS = [
     icon: 'verified_user',
     title: 'Verify Your Handle',
     description: 'Prove Codeforces ownership with a zero-password submission check and sync your submission history in seconds.',
-    color: '#0F766E',
+    color: '#2E7D74',
   },
   {
     step: '02',
     icon: 'hub',
     title: 'Map Skill Strengths',
     description: 'See your accuracy across DP, Graphs, Greedy, Binary Search, and Number Theory with a personalized Learning Path.',
-    color: '#E5AE6C',
+    color: '#D99F5C',
   },
   {
     step: '03',
     icon: 'psychology',
     title: 'Request Guided Hints',
     description: 'Stuck on WA or TLE? Submit your code and get routed directly to a verified mentor who specializes in that topic.',
-    color: '#3FA093',
+    color: '#7EA99B',
   },
   {
     step: '04',
     icon: 'trending_up',
     title: 'Upsolve & Level Up',
     description: 'Unlock progressive Hint Ladder steps without spoiling the fun, mark problems upsolved, and watch your rating climb.',
-    color: '#D9775F',
+    color: '#C46551',
   },
 ];
 
@@ -107,14 +107,14 @@ const ROLE_TABS = {
 };
 
 const TOPICS = [
-  { name: 'Dynamic Programming', count: '420+ problems', icon: 'grid_on', color: '#0F766E' },
-  { name: 'Graphs & Trees', count: '310+ problems', icon: 'account_tree', color: '#E5AE6C' },
-  { name: 'Binary Search', count: '260+ problems', icon: 'search', color: '#3FA093' },
-  { name: 'Number Theory', count: '190+ problems', icon: 'calculate', color: '#D9775F' },
-  { name: 'Greedy & Constructive', count: '510+ problems', icon: 'bolt', color: '#E5AE6C' },
-  { name: 'Two Pointers', count: '180+ problems', icon: 'compare_arrows', color: '#0F766E' },
-  { name: 'Segment Trees', count: '140+ problems', icon: 'park', color: '#D9775F' },
-  { name: 'Bitmasks & Math', count: '220+ problems', icon: 'memory', color: '#3FA093' },
+  { name: 'Dynamic Programming', count: '420+ problems', icon: 'grid_on', color: '#2E7D74' },
+  { name: 'Graphs & Trees', count: '310+ problems', icon: 'account_tree', color: '#D99F5C' },
+  { name: 'Binary Search', count: '260+ problems', icon: 'search', color: '#7EA99B' },
+  { name: 'Number Theory', count: '190+ problems', icon: 'calculate', color: '#C46551' },
+  { name: 'Greedy & Constructive', count: '510+ problems', icon: 'bolt', color: '#D99F5C' },
+  { name: 'Two Pointers', count: '180+ problems', icon: 'compare_arrows', color: '#2E7D74' },
+  { name: 'Segment Trees', count: '140+ problems', icon: 'park', color: '#C46551' },
+  { name: 'Bitmasks & Math', count: '220+ problems', icon: 'memory', color: '#7EA99B' },
 ];
 
 const TESTIMONIALS = [
@@ -122,19 +122,19 @@ const TESTIMONIALS = [
     name: 'Youssef Tarek',
     role: 'BATU ICPC Trainee · 980 -> 1340 CF',
     quote: 'Reading editorials always spoiled the whole idea. Level 1 & 2 hints showed me I just had a 32-bit overflow—I solved it myself and actually remembered it in the next round.',
-    color: '#0F766E',
+    color: '#2E7D74',
   },
   {
     name: 'Omar El-Sayed',
     role: 'Verified Mentor · 1742 CF',
     quote: 'The sanitized 2-pane workspace and AI hint drafts cut my mentoring time in half while keeping every hint constructive and spoiler-free.',
-    color: '#E5AE6C',
+    color: '#D99F5C',
   },
   {
     name: 'Salma Adel',
     role: 'BATU ICPC Committee Lead',
     quote: 'Contest Mode gives us peace of mind during official practice contests, and topic diagnostics help us spot where freshmen struggle most.',
-    color: '#D9775F',
+    color: '#C46551',
   },
 ];
 
@@ -160,11 +160,11 @@ export default function LandingPage() {
         {/* Subtle decorative background gradients */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-teal-500/10 dark:bg-teal-400/10 blur-3xl"
+          className="pointer-events-none absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-[#2E7D74]/10 dark:bg-[#3FA093]/10 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -right-32 w-[460px] h-[460px] rounded-full bg-amber-500/10 dark:bg-amber-400/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-32 -right-32 w-[460px] h-[460px] rounded-full bg-[#D99F5C]/10 dark:bg-[#E5AE6C]/10 blur-3xl"
         />
 
         <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -179,7 +179,7 @@ export default function LandingPage() {
 
             <h1 className="font-headline text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.1] text-light-on-surface dark:text-dark-on-surface">
               Master Algorithms with{' '}
-              <span className="text-light-primary dark:text-dark-primary">
+              <span className="text-[#D99F5C] dark:text-[#E5AE6C]">
                 Progressive Hints
               </span>
               , Not Spoilers.
@@ -233,7 +233,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div>
-                <p className="font-headline text-2xl font-bold text-light-primary dark:text-dark-primary">
+                <p className="font-headline text-2xl font-bold text-[#D99F5C] dark:text-[#E5AE6C]">
                   &lt; 15 min
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -241,7 +241,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div>
-                <p className="font-headline text-2xl font-bold text-light-secondary dark:text-dark-secondary">
+                <p className="font-headline text-2xl font-bold text-[#C46551] dark:text-[#D9775F]">
                   100%
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -345,10 +345,10 @@ export default function LandingPage() {
       <section className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
         <div className="max-w-screen-2xl mx-auto px-gutter-lg py-10 grid grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { value: '1,400+', label: 'Problems Upsolved', icon: 'task_alt', color: '#0F766E' },
-            { value: '35+', label: 'Verified BATU Mentors', icon: 'psychology', color: '#E5AE6C' },
-            { value: '94%', label: 'Hints Rated Helpful', icon: 'thumb_up', color: '#3FA093' },
-            { value: '24/7', label: 'Skill & Path Tracking', icon: 'insights', color: '#D9775F' },
+            { value: '1,400+', label: 'Problems Upsolved', icon: 'task_alt', color: '#2E7D74' },
+            { value: '35+', label: 'Verified BATU Mentors', icon: 'psychology', color: '#D99F5C' },
+            { value: '94%', label: 'Hints Rated Helpful', icon: 'thumb_up', color: '#7EA99B' },
+            { value: '24/7', label: 'Skill & Path Tracking', icon: 'insights', color: '#C46551' },
           ].map((stat) => (
             <div
               key={stat.label}
@@ -586,7 +586,7 @@ export default function LandingPage() {
 
       {/* FINAL CTA */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16">
-        <div className="rounded-3xl bg-gradient-to-r from-[#7EA99B] via-[#2E7D74] to-[#7EA99B] dark:from-[#8FBCAD] dark:via-[#3FA093] dark:to-[#8FBCAD] border-2 border-[#2E7D74] dark:border-[#3FA093] p-8 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 text-white shadow-2xl">
+        <div className="rounded-2xl bg-gradient-to-r from-[#D99F5C] via-[#2E7D74] to-[#D99F5C] dark:from-[#E5AE6C] dark:via-[#3FA093] dark:to-[#E5AE6C] border-2 border-[#2E7D74] dark:border-[#3FA093] p-8 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 text-white shadow-2xl">
           <div className="max-w-2xl">
             <h2 className="font-headline text-3xl lg:text-4xl font-bold mb-3">
               Ready to Turn Every Tough Problem Into an Accepted?
@@ -597,7 +597,7 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-wrap gap-4 shrink-0">
             <Link href={user ? dashboardHref : '/register'}>
-              <button className="px-6 py-3 rounded-xl bg-white text-[#2E7D74] dark:text-[#3FA093] font-label text-label-lg hover:bg-[#7EA99B] dark:hover:bg-[#8FBCAD] hover:text-white dark:hover:text-white transition-colors cursor-pointer shadow-lg">
+              <button className="px-6 py-3 rounded-xl bg-white text-[#2E7D74] dark:text-[#3FA093] font-label text-label-lg hover:bg-[#D99F5C] dark:hover:bg-[#E5AE6C] hover:text-white dark:hover:text-white transition-colors cursor-pointer shadow-lg">
                 {user ? 'Open Dashboard' : 'Create Free Account'}
               </button>
             </Link>
