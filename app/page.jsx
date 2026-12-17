@@ -167,12 +167,12 @@ export default function LandingPage() {
           className="pointer-events-none absolute -bottom-32 -right-32 w-[460px] h-[460px] rounded-full bg-[#D99F5C]/10 dark:bg-[#E5AE6C]/10 blur-3xl"
         />
 
-        <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-6 flex flex-col gap-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant w-fit">
-              <span className="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary animate-pulse" />
-              <span className="font-label text-label-sm text-light-primary dark:text-dark-primary">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-[#E5AE6C]/30 w-fit">
+              <span className="w-2 h-2 rounded-full bg-[#E5AE6C] animate-pulse" />
+              <span className="font-label text-label-sm text-[#C48A3A] dark:text-[#E5AE6C]">
                 BATU ICPC · Competitive Programming Mentorship
               </span>
             </div>
@@ -292,7 +292,7 @@ export default function LandingPage() {
               {/* Interactive Hint Ladder Switcher */}
               <div className="p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-dark-primary flex items-center gap-1.5">
+                  <span className="font-label text-label-sm uppercase tracking-wider text-[#C48A3A] dark:text-[#E5AE6C] flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">stairs</span>
                     Interactive Hint Ladder Preview
                   </span>
@@ -352,8 +352,9 @@ export default function LandingPage() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="flex items-center gap-4 p-4 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant"
+              className="relative flex items-center gap-4 p-4 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden"
             >
+              <div className="absolute top-0 left-0 right-0 h-0.5" style={{ backgroundColor: stat.color }} aria-hidden="true" />
               <div
                 className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
                 style={{ backgroundColor: `${stat.color}1A`, color: stat.color }}
@@ -361,7 +362,7 @@ export default function LandingPage() {
                 <span className="material-symbols-outlined text-[24px]">{stat.icon}</span>
               </div>
               <div>
-                <p className="font-headline text-2xl font-bold text-light-on-surface dark:text-dark-on-surface">
+                <p className="font-headline text-2xl font-bold" style={{ color: stat.color }}>
                   {stat.value}
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -391,13 +392,14 @@ export default function LandingPage() {
           {WORKFLOW_STEPS.map((item) => (
             <div
               key={item.step}
-              className="relative p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant transition-colors flex flex-col gap-4"
+              className="relative p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant transition-colors flex flex-col gap-4 overflow-hidden"
               style={{ '--step-color': item.color }}
             >
+              <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: item.color }} aria-hidden="true" />
               <div className="flex items-center justify-between">
                 <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center text-white"
-                  style={{ backgroundColor: item.color }}
+                  className="w-11 h-11 rounded-xl flex items-center justify-center"
+                  style={{ backgroundColor: item.color + '1A', color: item.color }}
                 >
                   <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
                 </div>
@@ -431,9 +433,9 @@ export default function LandingPage() {
 
             <div className="inline-flex p-1 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant w-fit">
               {[
-                { key: 'LEARNER', label: 'For Learners', icon: 'school' },
-                { key: 'MENTOR', label: 'For Mentors', icon: 'psychology' },
-                { key: 'ADMIN', label: 'For Committee', icon: 'shield_person' },
+                { key: 'LEARNER', label: 'For Learners', icon: 'school', color: '#3FA093' },
+                { key: 'MENTOR', label: 'For Mentors', icon: 'psychology', color: '#E5AE6C' },
+                { key: 'ADMIN', label: 'For Committee', icon: 'shield_person', color: '#D9775F' },
               ].map((tab) => {
                 const active = activeRole === tab.key;
                 return (
@@ -441,21 +443,21 @@ export default function LandingPage() {
                     key={tab.key}
                     type="button"
                     onClick={() => setActiveRole(tab.key)}
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-label text-label-md transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                        : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                    }`}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-label text-label-md transition-colors cursor-pointer"
+                    style={active
+                      ? { backgroundColor: tab.color, color: '#0B211E' }
+                      : { color: 'inherit' }}
                   >
-                    <span className="material-symbols-outlined text-[18px]">{tab.icon}</span>
-                    <span>{tab.label}</span>
+                    <span className={`material-symbols-outlined text-[18px] ${active ? '' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}`} style={active ? { color: '#0B211E' } : { color: tab.color }}>{tab.icon}</span>
+                    <span className={active ? '' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}>{tab.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-6 lg:p-10">
+          <div className="relative overflow-hidden rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-6 lg:p-10">
+            <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: ({ LEARNER: '#3FA093', MENTOR: '#E5AE6C', ADMIN: '#D9775F' })[activeRole] }} aria-hidden="true" />
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 mb-8 border-b border-light-outline-variant dark:border-dark-outline-variant">
               <div>
                 <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface mb-2">
@@ -466,22 +468,23 @@ export default function LandingPage() {
                 </p>
               </div>
               <Link href={user ? currentRole.ctaHref : '/login'} className="shrink-0">
-                <Button>
+                <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors cursor-pointer bg-[#E5AE6C] text-[#1A1A1A] hover:bg-[#D99A52]">
                   <span>{currentRole.ctaLabel}</span>
                   <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </Button>
+                </button>
               </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {currentRole.highlights.map((h, idx) => {
-                const colors = ['#0F766E', '#E5AE6C', '#3FA093', '#D9775F'];
+                const colors = ['#E5AE6C', '#3FA093', '#D9775F', '#8FAAB0'];
                 const c = colors[idx % colors.length];
                 return (
                 <div
                   key={h.title}
-                  className="flex items-start gap-4 p-5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+                  className="relative flex items-start gap-4 p-5 pl-6 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden"
                 >
+                  <div className="absolute left-0 top-0 bottom-0 w-1" style={{ backgroundColor: c }} aria-hidden="true" />
                   <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: c + '1A', color: c }}>
                     <span className="material-symbols-outlined text-[22px]">{h.icon}</span>
                   </div>
@@ -512,7 +515,7 @@ export default function LandingPage() {
               Practice Across Every Core ICPC Topic
             </h2>
           </div>
-          <Link href="/problemset" className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline inline-flex items-center gap-1">
+          <Link href="/problemset" className="font-label text-label-md text-[#C48A3A] dark:text-[#E5AE6C] hover:underline inline-flex items-center gap-1">
             <span>Explore Full Problemset</span>
             <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
           </Link>
@@ -523,10 +526,11 @@ export default function LandingPage() {
             <Link
               key={topic.name}
               href="/problemset"
-              className="group p-5 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-all flex items-center gap-4"
+              className="group relative p-5 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant transition-all flex items-center gap-4 overflow-hidden hover:-translate-y-0.5"
             >
+              <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl" style={{ backgroundColor: topic.color }} aria-hidden="true" />
               <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-lg flex items-center justify-center transition-transform group-hover:scale-110"
                 style={{ backgroundColor: topic.color + '1A', color: topic.color }}
               >
                 <span className="material-symbols-outlined text-[20px]">{topic.icon}</span>
@@ -535,7 +539,7 @@ export default function LandingPage() {
                 <p className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
                   {topic.name}
                 </p>
-                <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <p className="font-code text-code-sm" style={{ color: topic.color }}>
                   {topic.count}
                 </p>
               </div>
@@ -560,11 +564,15 @@ export default function LandingPage() {
             {TESTIMONIALS.map((t) => (
               <div
                 key={t.name}
-                className="p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-6"
+                className="relative p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-6 overflow-hidden"
               >
-                <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface leading-relaxed">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
+                <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: t.color }} aria-hidden="true" />
+                <div>
+                  <span className="font-headline text-4xl leading-none block mb-3" style={{ color: t.color }} aria-hidden="true">&ldquo;</span>
+                  <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface leading-relaxed">
+                    {t.quote}
+                  </p>
+                </div>
                 <div className="flex items-center gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
                   <div className="w-10 h-10 rounded-full flex items-center justify-center font-label text-label-md text-white" style={{ backgroundColor: t.color }}>
                     {t.name.split(' ').map((p) => p[0]).join('')}
@@ -573,7 +581,7 @@ export default function LandingPage() {
                     <p className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
                       {t.name}
                     </p>
-                    <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <p className="font-code text-code-sm" style={{ color: t.color }}>
                       {t.role}
                     </p>
                   </div>
@@ -586,26 +594,78 @@ export default function LandingPage() {
 
       {/* FINAL CTA */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16">
-        <div className="rounded-2xl bg-gradient-to-r from-[#D99F5C] via-[#2E7D74] to-[#D99F5C] dark:from-[#E5AE6C] dark:via-[#3FA093] dark:to-[#E5AE6C] border-2 border-[#2E7D74] dark:border-[#3FA093] p-8 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 text-white shadow-2xl">
-          <div className="max-w-2xl">
-            <h2 className="font-headline text-3xl lg:text-4xl font-bold mb-3">
-              Ready to Turn Every Tough Problem Into an Accepted?
-            </h2>
-            <p className="font-body text-base text-[#E7F0F0]/80">
-              Join BATU ICPC learners and mentors today—or jump straight into our instant demo accounts to explore the full dashboard and analytics.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-4 shrink-0">
-            <Link href={user ? dashboardHref : '/register'}>
-              <button className="px-6 py-3 rounded-xl bg-white text-[#2E7D74] dark:text-[#3FA093] font-label text-label-lg hover:bg-[#D99F5C] dark:hover:bg-[#E5AE6C] hover:text-white dark:hover:text-white transition-colors cursor-pointer shadow-lg">
-                {user ? 'Open Dashboard' : 'Create Free Account'}
-              </button>
-            </Link>
-            <Link href="/login">
-              <button className="px-6 py-3 rounded-xl bg-transparent border-2 border-white text-white font-label text-label-lg hover:bg-white/20 transition-colors cursor-pointer">
-                Demo Sign-In
-              </button>
-            </Link>
+        <div className="relative overflow-hidden rounded-3xl border border-[#E5AE6C]/30 bg-[#0B211E] p-8 lg:p-12">
+          {/* decorative glows */}
+          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(229,174,108,0.28)' }} />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(217,119,95,0.22)' }} />
+          <div aria-hidden="true" className="pointer-events-none absolute top-10 left-10 w-40 h-40 rounded-full blur-2xl" style={{ backgroundColor: 'rgba(63,160,147,0.18)' }} />
+
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#E5AE6C]/30 bg-[#E5AE6C]/10 mb-5">
+                <span className="w-2 h-2 rounded-full bg-[#E5AE6C] animate-pulse" />
+                <span className="font-label text-label-sm text-[#E5AE6C] tracking-wide">Your next Accepted is one hint away</span>
+              </div>
+
+              <h2 className="font-headline text-3xl lg:text-5xl font-bold leading-tight text-[#E7F0F0] mb-4">
+                Turn{' '}
+                <span className="relative inline-block">
+                  <span className="relative z-10 text-[#D9775F]">Wrong Answer</span>
+                  <span className="absolute left-0 right-0 bottom-1 h-2 bg-[#D9775F]/20 rounded-full -z-0" aria-hidden="true" />
+                </span>
+                {' '}into{' '}
+                <span className="text-[#3FA093]">Accepted.</span>
+              </h2>
+
+              <p className="font-body text-body-lg text-[#8FAAB0] max-w-xl leading-relaxed mb-8">
+                Join BATU ICPC learners and mentors today—or jump straight into our instant demo accounts to explore the full dashboard and analytics.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <Link href={user ? dashboardHref : '/register'}>
+                  <button className="group px-7 py-3.5 rounded-xl bg-[#E5AE6C] text-[#1A1A1A] font-label text-label-lg hover:bg-[#F0C182] transition-all cursor-pointer shadow-[0_8px_24px_rgba(229,174,108,0.25)] inline-flex items-center gap-2">
+                    <span>{user ? 'Open Dashboard' : 'Create Free Account'}</span>
+                    <span className="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+                  </button>
+                </Link>
+                <Link href="/login">
+                  <button className="px-7 py-3.5 rounded-xl bg-transparent border border-[#8FAAB0]/40 text-[#E7F0F0] font-label text-label-lg hover:border-[#E5AE6C]/60 hover:bg-[#E5AE6C]/5 transition-colors cursor-pointer">
+                    Demo Sign-In
+                  </button>
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-[#1F4A43] bg-[#081A17]/80 backdrop-blur-sm p-5 shadow-lg">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#1F4A43]">
+                  <span className="font-code text-code-sm text-[#8FAAB0]">submission.cpp</span>
+                  <span className="px-2.5 py-1 rounded-full font-code text-[11px] font-semibold bg-[#D9775F]/15 text-[#D9775F] border border-[#D9775F]/30">WA on test 7</span>
+                </div>
+
+                <div className="space-y-3 font-code text-[12px]">
+                  <div className="flex items-center gap-3">
+                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#D9775F]/20 text-[#D9775F]">1</span>
+                    <span className="text-[#8FAAB0] line-through decoration-[#D9775F]/60">Wrong Answer on test 7</span>
+                  </div>
+                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#1F4A43] ml-3">
+                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#E5AE6C]/20 text-[#E5AE6C]">2</span>
+                    <span className="text-[#E7F0F0]">Hint: check integer overflow</span>
+                  </div>
+                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#1F4A43] ml-3">
+                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#3FA093]/20 text-[#3FA093]">3</span>
+                    <span className="text-[#E7F0F0]">Fix: use 64-bit arithmetic</span>
+                  </div>
+                  <div className="flex items-center gap-3 mt-1">
+                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#3FA093]/20 text-[#3FA093]">
+                      <span className="material-symbols-outlined text-[14px]">check</span>
+                    </span>
+                    <span className="text-[#3FA093] font-semibold">Accepted</span>
+                    <span className="ml-auto font-label text-[11px] text-[#8FAAB0]">solved by you ✦</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
