@@ -15,57 +15,7 @@ export default function ContestsPage() {
     );
   };
 
-  // Mock data - Codeforces-style contests
-  const contests = [
-    {
-      id: 1,
-      name: 'Codeforces Round 900 (Div. 2)',
-      startTime: '2026-12-20T18:00:00Z',
-      duration: '2:00',
-      status: 'upcoming',
-      participants: 0,
-    },
-    {
-      id: 2,
-      name: 'Educational Codeforces Round 150',
-      startTime: '2026-12-25T14:00:00Z',
-      duration: '2:00',
-      status: 'upcoming',
-      participants: 0,
-    },
-    {
-      id: 3,
-      name: 'Codeforces Round 899 (Div. 1 + Div. 2)',
-      startTime: '2026-12-15T17:35:00Z',
-      duration: '2:30',
-      status: 'finished',
-      participants: 25000,
-    },
-    {
-      id: 4,
-      name: 'Codeforces Round 898 (Div. 2)',
-      startTime: '2026-12-10T17:35:00Z',
-      duration: '2:00',
-      status: 'finished',
-      participants: 23000,
-    },
-    {
-      id: 5,
-      name: 'ICPC 2026 Regional',
-      startTime: '2026-12-18T10:00:00Z',
-      duration: '5:00',
-      status: 'live',
-      participants: 150,
-    },
-    {
-      id: 6,
-      name: 'Codeforces Round 897 (Div. 2)',
-      startTime: '2026-12-05T17:35:00Z',
-      duration: '2:00',
-      status: 'finished',
-      participants: 21000,
-    },
-  ];
+  // Will be replaced with real data from backend API
 
   const filteredContests = filter === 'all'
     ? contests
@@ -107,7 +57,7 @@ export default function ContestsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredContests.map((contest) => (
               <div key={contest.id} className="p-5 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors">
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start gap-3 mb-3">
                   <div className="flex-1">
                     <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-1 line-clamp-2">
                       {contest.name}
