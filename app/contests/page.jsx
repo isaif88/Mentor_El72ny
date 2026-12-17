@@ -24,7 +24,7 @@ export default function ContestsPage() {
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
       <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
-        <div className="mb-8">
+        <div className="mb-8 text-left">
           <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-2">
             Contests
           </h1>
