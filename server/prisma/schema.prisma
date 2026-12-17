@@ -1,0 +1,551 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  LEARNER
+  MENTOR
+  ADMIN
+}
+
+enum ProgrammingLanguage {
+  CPP
+  JAVA
+  PYTHON
+}
+
+enum LearnerGoal {
+  LEARN_FROM_ZERO
+  PREPARE_ICPC
+  IMPROVE_RATING
+}
+
+enum LearnerLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum MentorStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum HelpRequestStatus {
+  OPEN
+  ASSIGNED
+  ANSWERED
+  CLOSED
+}
+
+enum HintFeedback {
+  HELPED
+  STILL_STUCK
+}
+
+enum UpsolveStatus {
+  TODO
+  SOLVED
+}
+
+enum SavedProblemStatus {
+  SAVED
+  NEED_PRACTICE
+  IN_PROGRESS
+  SOLVED
+  NEED_MENTOR_HELP
+}
+
+enum ApplicationStatus {
+  PENDING
+  ASSESSMENT_PASSED
+  ASSESSMENT_FAILED
+  APPROVED
+  REJECTED
+}
+
+enum AssessmentStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+}
+
+enum ReassessmentStatus {
+  PENDING
+  PASSED
+  FAILED
+  EXPIRED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role
+  isSuspended  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  learnerProfile         LearnerProfile?
+  mentorProfile          MentorProfile?
+  verificationChallenges VerificationChallenge[]
+  learnerHelpRequests    HelpRequest[]           @relation("LearnerHelpRequests")
+  mentorHelpRequests     HelpRequest[]           @relation("MentorHelpRequests")
+  learnerRatings         Rating[]                @relation("LearnerRatings")
+  mentorRatings          Rating[]                @relation("MentorRatings")
+  upsolveItems           UpsolveItem[]           @relation("LearnerUpsolveItems")
+  savedProblems          SavedProblem[]          @relation("LearnerSavedProblems")
+  notifications          Notification[]
+  passwordResetTokens    PasswordResetToken[]
+  learnerConversations   Conversation[]          @relation("LearnerConversations")
+  mentorConversations    Conversation[]          @relation("MentorConversations")
+  conversationParticipants ConversationParticipant[]
+  sentMessages           Message[]               @relation("SentMessages")
+  mentorApplications     MentorApplication[]
+  assessmentAttempts     AssessmentAttempt[]
+  reassessments          Reassessment[]          @relation("MentorReassessments")
+  auditLogs              AuditLog[]
+  roleTransitions        RoleTransitionHistory[]
+  accountStatusHistory   AccountStatusHistory[]
+}
+
+model LearnerProfile {
+  id                String              @id @default(cuid())
+  userId            String              @unique
+  preferredLanguage ProgrammingLanguage @default(CPP)
+  goal              LearnerGoal         @default(LEARN_FROM_ZERO)
+  level             LearnerLevel        @default(BEGINNER)
+  cfHandle          String?
+  cfVerified        Boolean             @default(false)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicScores TopicScore[]
+}
+
+model MentorProfile {
+  id                  String       @id @default(cuid())
+  userId              String       @unique
+  status              MentorStatus @default(PENDING)
+  cfHandle            String?
+  cfVerified          Boolean      @default(false)
+  cfRating            Int?
+  averageRating       Float?
+  ratingsCount        Int          @default(0)
+  maxCapacity         Int          @default(5)
+  isAcceptingRequests Boolean      @default(true)
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topics MentorTopic[]
+}
+
+model Topic {
+  id   String @id @default(cuid())
+  name String @unique
+
+  prerequisites TopicPrerequisite[] @relation("TopicRequires")
+  requiredBy    TopicPrerequisite[] @relation("PrerequisiteFor")
+  mentors       MentorTopic[]
+  topicScores   TopicScore[]
+  resources     Resource[]
+}
+
+model TopicPrerequisite {
+  topicId             String
+  prerequisiteTopicId String
+
+  topic             Topic @relation("TopicRequires", fields: [topicId], references: [id], onDelete: Cascade)
+  prerequisiteTopic Topic @relation("PrerequisiteFor", fields: [prerequisiteTopicId], references: [id], onDelete: Cascade)
+
+  @@id([topicId, prerequisiteTopicId])
+}
+
+model MentorTopic {
+  mentorProfileId String
+  topicId         String
+
+  mentorProfile MentorProfile @relation(fields: [mentorProfileId], references: [id], onDelete: Cascade)
+  topic         Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([mentorProfileId, topicId])
+}
+
+model TopicScore {
+  learnerProfileId String
+  topicId          String
+  score            Int      @default(0)
+  solvedCount      Int      @default(0)
+  failedCount      Int      @default(0)
+  updatedAt        DateTime @updatedAt
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+  topic          Topic          @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([learnerProfileId, topicId])
+}
+
+model VerificationChallenge {
+  id           String   @id @default(cuid())
+  userId       String
+  handle       String
+  contestId    Int
+  problemIndex String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model HelpRequest {
+  id            String              @id @default(cuid())
+  learnerId     String
+  mentorId      String?
+  status        HelpRequestStatus   @default(OPEN)
+  contestId     Int
+  problemIndex  String
+  problemName   String
+  tags          String[]
+  problemRating Int?
+  language      ProgrammingLanguage
+  code          String
+  verdict       String?
+  failingTest   Int?
+  note          String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  learner User   @relation("LearnerHelpRequests", fields: [learnerId], references: [id], onDelete: Cascade)
+  mentor  User?  @relation("MentorHelpRequests", fields: [mentorId], references: [id], onDelete: SetNull)
+  hints   Hint[]
+  rating  Rating?
+  conversation Conversation?
+
+  targetContestDate DateTime?
+  reassignmentFlagged Boolean @default(false)
+
+  @@index([learnerId])
+  @@index([mentorId])
+  @@index([status])
+}
+
+model Hint {
+  id               String        @id @default(cuid())
+  requestId        String
+  level            Int
+  aiDraft          String?
+  finalText        String?
+  approvedByMentor Boolean       @default(false)
+  sentAt           DateTime?
+  learnerFeedback  HintFeedback?
+
+  request HelpRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, level])
+}
+
+model AppSetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  requestId String   @unique
+  learnerId String
+  mentorId  String
+  stars     Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  request HelpRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  learner User        @relation("LearnerRatings", fields: [learnerId], references: [id], onDelete: Cascade)
+  mentor  User        @relation("MentorRatings", fields: [mentorId], references: [id], onDelete: Cascade)
+
+  @@index([mentorId])
+}
+
+model UpsolveItem {
+  id           String        @id @default(cuid())
+  learnerId    String
+  contestId    Int
+  problemIndex String
+  problemName  String?
+  status       UpsolveStatus @default(TODO)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  learner User @relation("LearnerUpsolveItems", fields: [learnerId], references: [id], onDelete: Cascade)
+
+  @@unique([learnerId, contestId, problemIndex])
+  @@index([learnerId])
+}
+
+model Resource {
+  id      String @id @default(cuid())
+  topicId String
+  title   String
+  url     String
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([topicId, url])
+  @@index([topicId])
+}
+
+model SavedProblem {
+  id           String             @id @default(cuid())
+  learnerId    String
+  contestId    Int?
+  problemIndex String?
+  title        String
+  url          String
+  topicName    String?
+  difficulty   Int?
+  notes        String?
+  status       SavedProblemStatus @default(SAVED)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  learner User @relation("LearnerSavedProblems", fields: [learnerId], references: [id], onDelete: Cascade)
+
+  @@index([learnerId])
+  @@index([learnerId, status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  requestId String?
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  requestId     String?   @unique
+  learnerId     String
+  mentorId      String
+  isPinned      Boolean   @default(false)
+  isArchived    Boolean   @default(false)
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  request      HelpRequest?              @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  learner      User                      @relation("LearnerConversations", fields: [learnerId], references: [id], onDelete: Cascade)
+  mentor       User                      @relation("MentorConversations", fields: [mentorId], references: [id], onDelete: Cascade)
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@index([mentorId, isArchived])
+  @@index([learnerId])
+}
+
+model ConversationParticipant {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  unreadCount    Int       @default(0)
+  lastReadAt     DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  body           String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model MentorApplication {
+  id           String            @id @default(cuid())
+  userId       String
+  status       ApplicationStatus @default(PENDING)
+  motivation   String?
+  cfHandle     String?
+  attemptId    String?
+  reviewedById String?
+  reviewNote   String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Assessment {
+  id               String   @id @default(cuid())
+  title            String
+  description      String?
+  timeLimitMinutes Int      @default(60)
+  passingScore     Int      @default(70)
+  proctoringPolicy String   @default("OPTIONAL")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  questions AssessmentQuestion[]
+  attempts  AssessmentAttempt[]
+}
+
+model AssessmentQuestion {
+  id            String  @id @default(cuid())
+  assessmentId  String
+  category      String
+  prompt        String
+  options       Json?
+  correctAnswer String?
+  points        Int     @default(10)
+  isObjective   Boolean @default(true)
+
+  assessment Assessment         @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  answers    AssessmentAnswer[]
+
+  @@index([assessmentId])
+}
+
+model AssessmentAttempt {
+  id                String           @id @default(cuid())
+  assessmentId      String
+  userId            String
+  status            AssessmentStatus @default(IN_PROGRESS)
+  score             Int?
+  passed            Boolean?
+  proctoringConsent Boolean          @default(false)
+  startedAt         DateTime         @default(now())
+  submittedAt       DateTime?
+
+  assessment Assessment                    @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user       User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers    AssessmentAnswer[]
+  recordings AssessmentRecordingMetadata[]
+
+  @@index([userId])
+  @@index([assessmentId])
+}
+
+model AssessmentAnswer {
+  id         String  @id @default(cuid())
+  attemptId  String
+  questionId String
+  answer     String
+  isCorrect  Boolean?
+  points     Int     @default(0)
+
+  attempt  AssessmentAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+}
+
+model AssessmentRecordingMetadata {
+  id           String   @id @default(cuid())
+  attemptId    String
+  kind         String
+  storageKey   String
+  mimeType     String
+  sizeBytes    Int
+  uploadStatus String   @default("UPLOADED")
+  createdAt    DateTime @default(now())
+
+  attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+}
+
+model Reassessment {
+  id          String             @id @default(cuid())
+  mentorId    String
+  reason      String
+  status      ReassessmentStatus @default(PENDING)
+  deadline    DateTime
+  score       Int?
+  completedAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  mentor User @relation("MentorReassessments", fields: [mentorId], references: [id], onDelete: Cascade)
+
+  @@index([mentorId, status])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([action])
+  @@index([createdAt])
+}
+
+model RoleTransitionHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  fromRole  Role
+  toRole    Role
+  reason    String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AccountStatusHistory {
+  id          String   @id @default(cuid())
+  userId      String
+  isSuspended Boolean
+  reason      String?
+  actorId     String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
