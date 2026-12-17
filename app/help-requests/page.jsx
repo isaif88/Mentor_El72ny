@@ -41,7 +41,6 @@ export default function HelpRequestsPage() {
 
   const fetchRequests = async () => {
     setLoading(true);
-    setError(null);
 
     try {
       const params = new URLSearchParams();
