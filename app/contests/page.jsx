@@ -22,12 +22,6 @@ export default function ContestsPage() {
     ? contests
     : contests.filter(c => c.status === filter);
 
-  const toggleRegister = (id) => {
-    setRegisteredIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
       <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
