@@ -104,44 +104,51 @@ export default function ContestsPage() {
         </div>
 
         {filteredContests.length > 0 ? (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredContests.map((contest) => (
-              <div key={contest.id} className="p-6 bg-light-surface dark:bg-dark-surface rounded-xl border border-light-outline-variant dark:border-dark-outline-variant">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface mb-1">
+              <div key={contest.id} className="p-5 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1">
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-1 line-clamp-2">
                       {contest.name}
                     </h3>
                     <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       Duration: {contest.duration}
                     </p>
                   </div>
-                  <span className={`px-3 py-1 rounded-lg font-label text-label-sm ${
+                  <span className={`px-2 py-1 rounded-lg font-label text-label-xs shrink-0 ${
                     contest.status === 'upcoming'
                       ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container'
+                      : contest.status === 'live'
+                      ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
                       : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant'
                   }`}>
                     {contest.status}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between mb-4">
                   <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     {new Date(contest.startTime).toLocaleString()}
                   </p>
-                  {contest.status === 'upcoming' && (
-                    <button
-                      type="button"
-                      onClick={() => toggleRegister(contest.id)}
-                      className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors cursor-pointer ${
-                        registeredIds.includes(contest.id)
-                          ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
-                          : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container'
-                      }`}
-                    >
-                      {registeredIds.includes(contest.id) ? 'Registered ✓' : 'Register'}
-                    </button>
+                  {contest.participants > 0 && (
+                    <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {contest.participants.toLocaleString()}
+                    </p>
                   )}
                 </div>
+                {contest.status === 'upcoming' && (
+                  <button
+                    type="button"
+                    onClick={() => toggleRegister(contest.id)}
+                    className={`w-full px-4 py-2 rounded-lg font-label text-label-md transition-colors cursor-pointer ${
+                      registeredIds.includes(contest.id)
+                        ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
+                        : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container'
+                    }`}
+                  >
+                    {registeredIds.includes(contest.id) ? 'Registered ✓' : 'Register'}
+                  </button>
+                )}
               </div>
             ))}
           </div>
