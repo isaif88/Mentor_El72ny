@@ -114,7 +114,7 @@ export function Navbar() {
       <div className="w-full mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md px-gutter-lg">
         <div className="flex items-center gap-gutter-sm shrink-0">
           <Link href="/" className="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer">
-            <span className="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-title-lg" aria-hidden="true">
+            <span className="w-8 h-8 rounded bg-light-primary dark:bg-gradient-to-br dark:from-[#2E7D74] dark:to-[#7EA99B] text-light-on-primary dark:text-white flex items-center justify-center font-headline text-title-lg" aria-hidden="true">
               M
             </span>
             <span className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
