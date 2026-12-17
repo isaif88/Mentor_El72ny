@@ -156,7 +156,7 @@ export default function LandingPage() {
   return (
     <div className="flex-1 flex flex-col">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background min-h-screen pt-8">
+      <section className="relative overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background">
         {/* Subtle decorative background gradients */}
         <div
           aria-hidden="true"
@@ -167,7 +167,7 @@ export default function LandingPage() {
           className="pointer-events-none absolute -bottom-32 -right-32 w-[460px] h-[460px] rounded-full bg-[#D99F5C]/10 dark:bg-[#E5AE6C]/10 blur-3xl"
         />
 
-        <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-0 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center min-h-screen">
+        <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-6 flex flex-col gap-6">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-[#E5AE6C]/30 w-fit">
@@ -445,10 +445,10 @@ export default function LandingPage() {
                     onClick={() => setActiveRole(tab.key)}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-label text-label-md transition-colors cursor-pointer"
                     style={active
-                      ? { backgroundColor: tab.color, color: '#0B211E' }
+                      ? { backgroundColor: tab.color, color: '#141C1E' }
                       : { color: 'inherit' }}
                   >
-                    <span className={`material-symbols-outlined text-[18px] ${active ? '' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}`} style={active ? { color: '#0B211E' } : { color: tab.color }}>{tab.icon}</span>
+                    <span className={`material-symbols-outlined text-[18px] ${active ? '' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}`} style={active ? { color: '#141C1E' } : { color: tab.color }}>{tab.icon}</span>
                     <span className={active ? '' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}>{tab.label}</span>
                   </button>
                 );
@@ -594,7 +594,7 @@ export default function LandingPage() {
 
       {/* FINAL CTA */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16">
-        <div className="relative overflow-hidden rounded-3xl border border-[#E5AE6C]/30 bg-[#0B211E] p-8 lg:p-12">
+        <div className="relative overflow-hidden rounded-3xl border border-[#E5AE6C]/30 bg-[#141C1E] p-8 lg:p-12">
           {/* decorative glows */}
           <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(229,174,108,0.28)' }} />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(217,119,95,0.22)' }} />
@@ -608,13 +608,7 @@ export default function LandingPage() {
               </div>
 
               <h2 className="font-headline text-3xl lg:text-5xl font-bold leading-tight text-[#E7F0F0] mb-4">
-                Turn{' '}
-                <span className="relative inline-block">
-                  <span className="relative z-10 text-[#D9775F]">Wrong Answer</span>
-                  <span className="absolute left-0 right-0 bottom-1 h-2 bg-[#D9775F]/20 rounded-full -z-0" aria-hidden="true" />
-                </span>
-                {' '}into{' '}
-                <span className="text-[#3FA093]">Accepted.</span>
+                Turn <span className="text-[#D9775F]">Wrong Answer</span> into <span className="text-[#3FA093]">Accepted.</span>
               </h2>
 
               <p className="font-body text-body-lg text-[#8FAAB0] max-w-xl leading-relaxed mb-8">
@@ -637,8 +631,8 @@ export default function LandingPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#1F4A43] bg-[#081A17]/80 backdrop-blur-sm p-5 shadow-lg">
-                <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#1F4A43]">
+              <div className="rounded-2xl border border-[#2A3C3F] bg-[#101718]/80 backdrop-blur-sm p-5 shadow-lg">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#2A3C3F]">
                   <span className="font-code text-code-sm text-[#8FAAB0]">submission.cpp</span>
                   <span className="px-2.5 py-1 rounded-full font-code text-[11px] font-semibold bg-[#D9775F]/15 text-[#D9775F] border border-[#D9775F]/30">WA on test 7</span>
                 </div>
@@ -648,11 +642,11 @@ export default function LandingPage() {
                     <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#D9775F]/20 text-[#D9775F]">1</span>
                     <span className="text-[#8FAAB0] line-through decoration-[#D9775F]/60">Wrong Answer on test 7</span>
                   </div>
-                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#1F4A43] ml-3">
+                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#2A3C3F] ml-3">
                     <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#E5AE6C]/20 text-[#E5AE6C]">2</span>
                     <span className="text-[#E7F0F0]">Hint: check integer overflow</span>
                   </div>
-                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#1F4A43] ml-3">
+                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#2A3C3F] ml-3">
                     <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#3FA093]/20 text-[#3FA093]">3</span>
                     <span className="text-[#E7F0F0]">Fix: use 64-bit arithmetic</span>
                   </div>

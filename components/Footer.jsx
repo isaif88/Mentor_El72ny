@@ -112,11 +112,6 @@ export function Footer() {
             </h4>
             <ul className="flex flex-col gap-1.5 font-body text-[13px]">
               <li>
-                <Link href="/help" className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors">
-                  Help Center &amp; FAQ
-                </Link>
-              </li>
-              <li>
                 <a href="https://codeforces.com" target="_blank" rel="noopener noreferrer" className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors inline-flex items-center gap-1">
                   Codeforces
                   <span className="material-symbols-outlined text-[14px]">open_in_new</span>
@@ -147,12 +142,6 @@ export function Footer() {
             </Link>
             <Link href="/help" className="hover:text-light-primary dark:hover:text-dark-primary transition-colors">
               Guidelines
-            </Link>
-            <Link href="/contests" className="hover:text-light-primary dark:hover:text-dark-primary transition-colors">
-              Contest Mode Policy
-            </Link>
-            <Link href="/register" className="hover:text-light-primary dark:hover:text-dark-primary transition-colors">
-              Join Community
             </Link>
           </div>
         </div>

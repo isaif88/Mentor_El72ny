@@ -52,7 +52,7 @@ export function Navbar() {
     const active = pathname === href;
     const tones = {
       primary: {
-        active: 'text-[#D99F5C] dark:text-[#E5AE6C] border-[#D99F5C] dark:border-[#E5AE6C]',
+        active: 'text-[#B7791F] dark:text-[#E5AE6C] border-[#E5AE6C] dark:border-[#E5AE6C]',
         idle: 'hover:text-[#D99F5C] dark:hover:text-[#E5AE6C]',
       },
       secondary: {
@@ -62,6 +62,10 @@ export function Navbar() {
       terracotta: {
         active: 'text-[#C45D45] dark:text-[#D9775F] border-[#D9775F] dark:border-[#D9775F]',
         idle: 'hover:text-[#C45D45] dark:hover:text-[#D9775F]',
+      },
+      teal: {
+        active: 'text-[#B7791F] dark:text-[#E5AE6C] border-[#E5AE6C] dark:border-[#E5AE6C]',
+        idle: 'hover:text-[#2F8F83] dark:hover:text-[#3FA093]',
       },
     };
     const t = tones[tone] || tones.primary;
@@ -75,7 +79,6 @@ export function Navbar() {
     { href: '/code-review', label: 'Code Review' },
     { href: '/code-visualization', label: 'Code Visualization' },
     { href: '/assessment', label: 'Become Mentor' },
-    { href: '/help', label: 'Help' },
   ];
 
   const codeforcesLinks = [
@@ -91,7 +94,6 @@ export function Navbar() {
     { href: '/mentor-performance', label: 'Performance' },
     { href: '/code-review', label: 'Code Review' },
     { href: '/code-visualization', label: 'Code Visualization' },
-    { href: '/help', label: 'Help' },
   ];
 
   const adminLinks = [
@@ -155,15 +157,6 @@ export function Navbar() {
 
           {user ? (
             <>
-              {/* Saved Problems & Ask for Help */}
-              <div className="hidden md:flex items-center gap-gutter-sm">
-                <Link href="/saved-problems" className={navLinkClass('/saved-problems')}>
-                  Saved Problems
-                </Link>
-                <Link href="/ask-help" className={navLinkClass('/ask-help')}>
-                  Ask for Help
-                </Link>
-              </div>
 
               {/* Profile Dropdown */}
               <div className="relative" ref={profileRef}>
@@ -275,24 +268,7 @@ export function Navbar() {
                 </Link>
               );
             })}
-            {user && (
-              <>
-                <Link
-                  href="/saved-problems"
-                  onClick={() => setMobileOpen(false)}
-                  className={navLinkClass('/saved-problems', 'terracotta')}
-                >
-                  Saved Problems
-                </Link>
-                <Link
-                  href="/ask-help"
-                  onClick={() => setMobileOpen(false)}
-                  className={navLinkClass('/ask-help', 'secondary')}
-                >
-                  Ask for Help
-                </Link>
-              </>
-            )}
+            {user && null}
           </nav>
 
           {user ? (

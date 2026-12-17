@@ -83,47 +83,24 @@ export default function ContestsPage() {
           </p>
         </div>
 
-        <div className="mb-6 flex gap-4">
-          <button
-            onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors ${
-              filter === 'all'
-                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-            }`}
-          >
-            All
-          </button>
-          <button
-            onClick={() => setFilter('upcoming')}
-            className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors ${
-              filter === 'upcoming'
-                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-            }`}
-          >
-            Upcoming
-          </button>
-          <button
-            onClick={() => setFilter('live')}
-            className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors ${
-              filter === 'live'
-                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-            }`}
-          >
-            Live
-          </button>
-          <button
-            onClick={() => setFilter('finished')}
-            className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors ${
-              filter === 'finished'
-                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-            }`}
-          >
-            Finished
-          </button>
+        <div className="mb-6 flex flex-wrap gap-3">
+          {[
+            { key: 'all', label: 'All', color: '#0F766E' },
+            { key: 'upcoming', label: 'Upcoming', color: '#E5AE6C' },
+            { key: 'live', label: 'Live', color: '#D9775F' },
+            { key: 'finished', label: 'Finished', color: '#3FA093' },
+          ].map((f) => (
+            <button
+              key={f.key}
+              onClick={() => setFilter(f.key)}
+              className="px-4 py-2 rounded-lg font-label text-label-md transition-colors cursor-pointer"
+              style={filter === f.key
+                ? { backgroundColor: f.color, color: '#141C1E' }
+                : { backgroundColor: 'transparent', color: f.color, border: '1px solid ' + f.color + '55' }}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
         {filteredContests.length > 0 ? (

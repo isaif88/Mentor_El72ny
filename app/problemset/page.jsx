@@ -114,20 +114,24 @@ export default function ProblemsetPage() {
         </div>
 
         <div className="mb-6 flex flex-wrap gap-2">
-          {topics.map((topic) => (
-            <button
-              key={topic.id}
-              type="button"
-              onClick={() => setSelectedTopic(topic.id)}
-              className={`px-4 py-2 rounded-xl font-label text-label-md transition-colors cursor-pointer ${
-                selectedTopic === topic.id
-                  ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                  : 'bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary'
-              }`}
-            >
-              {topic.name}
-            </button>
-          ))}
+          {topics.map((topic, idx) => {
+            const colors = ['#0F766E', '#E5AE6C', '#3FA093', '#D9775F', '#8FAAB0', '#8FBCAD'];
+            const c = colors[idx % colors.length];
+            const active = selectedTopic === topic.id;
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                onClick={() => setSelectedTopic(topic.id)}
+                className="px-4 py-2 rounded-xl font-label text-label-md transition-colors cursor-pointer border"
+                style={active
+                  ? { backgroundColor: c, color: '#141C1E', borderColor: c }
+                  : { backgroundColor: 'transparent', color: c, borderColor: c + '55' }}
+              >
+                {topic.name}
+              </button>
+            );
+          })}
         </div>
 
         {filteredProblems.length > 0 ? (

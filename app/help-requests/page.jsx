@@ -84,17 +84,29 @@ export default function HelpRequestsPage() {
           </Link>
         </section>
 
-        <div className="flex flex-wrap gap-gutter-xs">
-          {FILTERS.map((filter) => (
-            <Button
-              key={filter.key || 'ALL'}
-              variant={statusFilter === filter.key ? 'primary' : 'outline'}
-              size="sm"
-              onClick={() => setStatusFilter(filter.key)}
-            >
-              {filter.label}
-            </Button>
-          ))}
+        <div className="flex flex-wrap gap-2">
+          {[
+            { key: '', label: 'All', color: '#0F766E' },
+            { key: 'OPEN', label: 'Open', color: '#E5AE6C' },
+            { key: 'ASSIGNED', label: 'Assigned', color: '#3FA093' },
+            { key: 'ANSWERED', label: 'Answered', color: '#8FBCAD' },
+            { key: 'CLOSED', label: 'Closed', color: '#8FAAB0' },
+          ].map((filter) => {
+            const active = statusFilter === filter.key;
+            return (
+              <button
+                key={filter.key || 'ALL'}
+                type="button"
+                onClick={() => setStatusFilter(filter.key)}
+                className="px-3 py-1.5 rounded-lg font-label text-label-md transition-colors cursor-pointer border"
+                style={active
+                  ? { backgroundColor: filter.color, color: '#141C1E', borderColor: filter.color }
+                  : { backgroundColor: 'transparent', color: filter.color, borderColor: filter.color + '55' }}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
         </div>
 
         {loading ? (

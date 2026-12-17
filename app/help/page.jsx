@@ -75,26 +75,34 @@ export default function HelpPage() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div className="lg:col-span-1">
               <div className="flex flex-col gap-2">
-                {categories.map((category) => (
-                  <button
-                    key={category.id}
-                    onClick={() => setActiveCategory(category.id)}
-                    className={`px-4 py-3 rounded-lg font-label text-label-md text-left transition-colors ${
-                      activeCategory === category.id
-                        ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                        : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-                    }`}
-                  >
-                    {category.name}
-                  </button>
-                ))}
+                {categories.map((category, idx) => {
+                  const colors = ['#0F766E', '#E5AE6C', '#3FA093', '#D9775F'];
+                  const c = colors[idx % colors.length];
+                  const active = activeCategory === category.id;
+                  return (
+                    <button
+                      key={category.id}
+                      onClick={() => setActiveCategory(category.id)}
+                      className="px-4 py-3 rounded-lg font-label text-label-md text-left transition-colors cursor-pointer border"
+                      style={active
+                        ? { backgroundColor: c, color: '#141C1E', borderColor: c }
+                        : { backgroundColor: 'transparent', color: c, borderColor: c + '55' }}
+                    >
+                      {category.name}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div className="lg:col-span-3">
               <div className="space-y-4">
-                {helpContent[activeCategory]?.map((item, index) => (
-                  <div key={index} className="p-6 bg-light-surface dark:bg-dark-surface rounded-xl border border-light-outline-variant dark:border-dark-outline-variant">
+                {helpContent[activeCategory]?.map((item, index) => {
+                  const colors = ['#0F766E', '#E5AE6C', '#3FA093', '#D9775F'];
+                  const c = colors[index % colors.length];
+                  return (
+                  <div key={index} className="relative p-6 pl-7 bg-light-surface dark:bg-dark-surface rounded-xl border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+                    <div className="absolute left-0 top-0 bottom-0 w-1" style={{ backgroundColor: c }} aria-hidden="true" />
                     <h3 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface mb-3">
                       {item.question}
                     </h3>
@@ -102,7 +110,8 @@ export default function HelpPage() {
                       {item.answer}
                     </p>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

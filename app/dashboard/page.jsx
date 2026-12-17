@@ -494,9 +494,6 @@ export default function DashboardPage() {
           <Link href="/ask-help">
             <Button>Ask for Help</Button>
           </Link>
-          <Link href="/saved-problems">
-            <Button variant="outline">Saved Problems</Button>
-          </Link>
           <Link href="/code-visualization">
             <Button variant="outline">Algorithm Visualizer</Button>
           </Link>
