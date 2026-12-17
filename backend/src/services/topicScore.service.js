@@ -1,78 +1,14 @@
 import { prisma } from '../utils/prisma.js';
 import { AppError } from '../utils/AppError.js';
 import { getUserSubmissions } from './codeforces/index.js';
+import { computeTopicScores } from './analysis/computeTopicScores.js';
 
-/**
- * Compute per-topic scores from a learner's Codeforces submissions.
- * Rule:
- * - Deduplicate submissions by problem (contestId + index).
- * - A problem with at least one verdict === 'OK' adds +1 to solvedCount for each matching topic tag.
- * - A problem with no 'OK' verdict and at least one failed verdict adds +1 to failedCount for each matching topic tag.
- * - score = round((solvedCount / (solvedCount + failedCount)) * 100), or 0 if no attempts.
- */
+// Keeps only tags that exist as Topic rows. The formula is in analysis/computeTopicScores.js.
 export function calculateTopicScores(submissions, topics) {
-  const topicByName = new Map(topics.map((t) => [t.name, t]));
-  const problemStats = new Map();
-
-  for (const sub of submissions) {
-    const contestId = sub?.contestId;
-    const index = sub?.problem?.index;
-    if (!contestId || !index) continue;
-
-    const key = `${contestId}:${String(index).toUpperCase()}`;
-    let entry = problemStats.get(key);
-    if (!entry) {
-      entry = {
-        tags: Array.isArray(sub.problem?.tags) ? sub.problem.tags : [],
-        solved: false,
-        failed: false,
-      };
-      problemStats.set(key, entry);
-    }
-
-    if (sub.verdict === 'OK') {
-      entry.solved = true;
-    } else if (sub.verdict) {
-      entry.failed = true;
-    }
-  }
-
-  const countsByTopicId = new Map();
-
-  for (const prob of problemStats.values()) {
-    const seenTags = new Set(prob.tags);
-    for (const tag of seenTags) {
-      const topic = topicByName.get(tag);
-      if (!topic) continue;
-
-      let counts = countsByTopicId.get(topic.id);
-      if (!counts) {
-        counts = {
-          topicId: topic.id,
-          name: topic.name,
-          solvedCount: 0,
-          failedCount: 0,
-        };
-        countsByTopicId.set(topic.id, counts);
-      }
-
-      if (prob.solved) {
-        counts.solvedCount += 1;
-      } else if (prob.failed) {
-        counts.failedCount += 1;
-      }
-    }
-  }
-
-  return Array.from(countsByTopicId.values())
-    .filter((c) => c.solvedCount + c.failedCount > 0)
-    .map((c) => ({
-      topicId: c.topicId,
-      name: c.name,
-      solvedCount: c.solvedCount,
-      failedCount: c.failedCount,
-      score: Math.round((c.solvedCount / (c.solvedCount + c.failedCount)) * 100),
-    }));
+  const topicIdByName = new Map(topics.map((t) => [t.name, t.id]));
+  return computeTopicScores(submissions)
+    .filter((t) => topicIdByName.has(t.name))
+    .map((t) => ({ topicId: topicIdByName.get(t.name), ...t }));
 }
 
 export async function syncLearnerTopicScores(userId) {
@@ -91,7 +27,7 @@ export async function syncLearnerTopicScores(userId) {
 
   let submissions;
   try {
-    submissions = await getUserSubmissions(profile.cfHandle, 100);
+    submissions = await getUserSubmissions(profile.cfHandle, 1000, { fresh: true });
   } catch (err) {
     if (err instanceof AppError) {
       throw err;

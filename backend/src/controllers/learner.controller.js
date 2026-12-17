@@ -3,6 +3,7 @@ import * as topicScoreService from '../services/topicScore.service.js';
 import * as analyticsService from '../services/analytics.service.js';
 import * as learningPathService from '../services/learningPath.service.js';
 import * as savedProblemService from '../services/savedProblem.service.js';
+import * as skillProfileService from '../services/analysis/skillProfile.js';
 
 export async function updateMyProfile(req, res, next) {
   try {
@@ -17,6 +18,22 @@ export async function syncMyTopics(req, res, next) {
   try {
     const result = await topicScoreService.syncLearnerTopicScores(req.user.id);
     return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getMySkillProfile(req, res, next) {
+  try {
+    return res.json(await skillProfileService.getSkillProfile(req.user.id));
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function refreshMySkillProfile(req, res, next) {
+  try {
+    return res.json(await skillProfileService.refreshSkillProfile(req.user.id));
   } catch (err) {
     return next(err);
   }

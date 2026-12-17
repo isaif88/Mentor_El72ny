@@ -49,7 +49,7 @@ export async function checkVerification(userId, role) {
     return { verified: false, reason: 'EXPIRED' };
   }
 
-  const submissions = await getUserSubmissions(challenge.handle, 20);
+  const submissions = await getUserSubmissions(challenge.handle, 20, { fresh: true });
   const windowStartSec = Math.floor(challenge.createdAt.getTime() / 1000);
 
   const matched = submissions.find(
