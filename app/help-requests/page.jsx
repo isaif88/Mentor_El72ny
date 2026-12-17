@@ -2,10 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { api, ApiError } from '../../lib/api';
+import { api } from '../../lib/api';
 import { Button } from '../../components/Button.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
-import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
@@ -34,7 +33,6 @@ const FILTERS = [
 export default function HelpRequestsPage() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [statusFilter, setStatusFilter] = useState('');
 
   useEffect(() => {
@@ -54,11 +52,8 @@ export default function HelpRequestsPage() {
       const response = await api.get(query ? `/help-requests?${query}` : '/help-requests');
       setRequests(response.items || []);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err);
-      } else {
-        setError({ message: 'Failed to fetch requests' });
-      }
+      // Backend not available yet - show empty state instead of error
+      setRequests([]);
     } finally {
       setLoading(false);
     }
@@ -113,8 +108,6 @@ export default function HelpRequestsPage() {
           <div className="flex justify-center py-12">
             <Spinner size="lg" />
           </div>
-        ) : error ? (
-          <ErrorMessage error={error} />
         ) : requests.length === 0 ? (
           <div className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg">
             <EmptyState

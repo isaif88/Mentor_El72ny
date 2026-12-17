@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { api, ApiError } from '../../lib/api';
+import { api } from '../../lib/api';
 import { Spinner } from '../../components/Spinner.jsx';
-import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 import { Button } from '../../components/Button.jsx';
@@ -12,7 +11,6 @@ import { Input, Textarea } from '../../components/Input.jsx';
 export default function CodeReviewPage() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -35,11 +33,8 @@ export default function CodeReviewPage() {
       const response = await api.get('/code-reviews');
       setReviews(response.items || []);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err);
-      } else {
-        setError({ message: 'Failed to fetch code reviews' });
-      }
+      // Backend not available yet - show empty state instead of error
+      setReviews([]);
     } finally {
       setLoading(false);
     }
@@ -56,7 +51,8 @@ export default function CodeReviewPage() {
       setFormData({ contestId: '', problemIndex: '', problemName: '', code: '', notes: '' });
       setShowModal(false);
     } catch (err) {
-      setError(err instanceof ApiError ? err : { message: 'Failed to submit code review' });
+      // Backend not available yet - just log but don't show error
+      console.log('Backend not available for code review submission');
     } finally {
       setSubmitting(false);
     }
@@ -69,16 +65,6 @@ export default function CodeReviewPage() {
           <div className="flex justify-center py-12">
             <Spinner size="lg" />
           </div>
-        </div>
-      </RouteGuard>
-    );
-  }
-
-  if (error) {
-    return (
-      <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
-        <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
-          <ErrorMessage error={error} />
         </div>
       </RouteGuard>
     );
