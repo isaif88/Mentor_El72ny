@@ -114,10 +114,8 @@ export function Navbar() {
       <div className="w-full mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md px-gutter-lg">
         <div className="flex items-center gap-gutter-sm shrink-0">
           <Link href="/" className="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer">
-            <span className="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary flex items-center justify-center" aria-hidden="true">
-              <svg className="w-5 h-5" viewBox="0 0 100 100">
-                <path d="M30 70 L30 30 L50 55 L70 30 L70 70" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              </svg>
+            <span className="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-title-lg" aria-hidden="true">
+              M
             </span>
             <span className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
               Mentor El72ny
