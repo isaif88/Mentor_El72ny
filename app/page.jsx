@@ -156,7 +156,7 @@ export default function LandingPage() {
   return (
     <div className="flex-1 flex flex-col">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background min-h-screen -mt-20">
+      <section className="relative overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background min-h-screen -mt-24">
         {/* Subtle decorative background gradients */}
         <div
           aria-hidden="true"
