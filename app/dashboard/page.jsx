@@ -183,7 +183,12 @@ export default function DashboardPage() {
                 {stat.value}
               </b>
             </div>
-          ))}
+          )) : (
+            <EmptyState
+              title="No stats available"
+              description="Connect your Codeforces account to see your statistics."
+            />
+          )}
         </section>
 
         {/* Analytics & Pie Chart Section */}
