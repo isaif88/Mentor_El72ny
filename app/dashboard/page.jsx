@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button } from '../../components/Button.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
+import { EmptyState } from '../../components/EmptyState.jsx';
 import { InteractivePieChart, WeeklyActivityChart } from '../../components/DashboardCharts.jsx';
 
 export default function DashboardPage() {
@@ -156,7 +157,7 @@ export default function DashboardPage() {
 
         {/* Quick Stats KPI Grid */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {stats.map((stat) => (
+          {stats.length > 0 ? stats.map((stat) => (
             <div
               key={stat.label}
               className="p-5 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors flex flex-col gap-3"
@@ -214,7 +215,7 @@ export default function DashboardPage() {
               </Link>
             </div>
             <div className="space-y-4">
-              {skillProfile.map((topic) => (
+              {skillProfile.length > 0 ? skillProfile.map((topic) => (
                 <div key={topic.name} className="flex items-center justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1.5">
@@ -242,7 +243,12 @@ export default function DashboardPage() {
                     {topic.strength}
                   </span>
                 </div>
-              ))}
+              )) : (
+                <EmptyState
+                  title="No skill data yet"
+                  description="Link your Codeforces handle to see your skill profile."
+                />
+              )}
             </div>
           </div>
 
@@ -259,7 +265,7 @@ export default function DashboardPage() {
               </p>
             </div>
             <div className="space-y-4">
-              {learningPath.map((item, index) => (
+              {learningPath.length > 0 ? learningPath.map((item, index) => (
                 <div key={item.order} className="flex gap-4">
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-code text-code-sm font-bold shrink-0">
@@ -294,7 +300,12 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 </div>
-              ))}
+              )) : (
+                <EmptyState
+                  title="No learning path yet"
+                  description="Link your Codeforces handle to get personalized recommendations."
+                />
+              )}
             </div>
           </div>
         </section>
@@ -319,7 +330,7 @@ export default function DashboardPage() {
               </span>
             </div>
             <div className="space-y-2.5">
-              {upsolveList.map((item) => {
+              {upsolveList.length > 0 ? upsolveList.map((item) => {
                 const isSolved = item.status === 'SOLVED';
                 return (
                   <div
@@ -356,7 +367,12 @@ export default function DashboardPage() {
                     </button>
                   </div>
                 );
-              })}
+              }) : (
+                <EmptyState
+                  title="No upsolve items yet"
+                  description="Failed contest problems will appear here for practice."
+                />
+              )}
             </div>
           </div>
 
@@ -373,7 +389,7 @@ export default function DashboardPage() {
               </p>
             </div>
             <div className="space-y-2.5">
-              {resources.map((resource) => (
+              {resources.length > 0 ? resources.map((resource) => (
                 <a
                   key={resource.id}
                   href={resource.url}
@@ -393,7 +409,12 @@ export default function DashboardPage() {
                     open_in_new
                   </span>
                 </a>
-              ))}
+              )) : (
+                <EmptyState
+                  title="No resources yet"
+                  description="Resources matching your weak topics will appear here."
+                />
+              )}
             </div>
           </div>
         </section>
@@ -412,7 +433,7 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-2.5">
-            {recentActivity.map((request) => (
+            {recentActivity.length > 0 ? recentActivity.map((request) => (
               <Link
                 key={request.id}
                 href={`/help-requests/${request.id}`}
@@ -437,7 +458,12 @@ export default function DashboardPage() {
                   </span>
                 </div>
               </Link>
-            ))}
+            )) : (
+              <EmptyState
+                title="No recent activity"
+                description="Your hint request history will appear here."
+              />
+            )}
           </div>
         </section>
 
