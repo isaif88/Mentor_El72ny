@@ -116,7 +116,7 @@ export default function ContestsPage() {
                       Duration: {contest.duration}
                     </p>
                   </div>
-                  <span className={`px-1.5 py-0.5 rounded-md font-label text-[11px] shrink-0 ${
+                  <span className={`px-2 py-1 rounded-lg font-label text-label-sm shrink-0 ${
                     contest.status === 'upcoming'
                       ? 'bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary'
                       : contest.status === 'live'
