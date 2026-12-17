@@ -16,10 +16,17 @@ export default function ContestsPage() {
   };
 
   // Will be replaced with real data from backend API
+  const contests = [];
 
   const filteredContests = filter === 'all'
     ? contests
     : contests.filter(c => c.status === filter);
+
+  const toggleRegister = (id) => {
+    setRegisteredIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
