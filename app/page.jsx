@@ -167,7 +167,7 @@ export default function LandingPage() {
           className="pointer-events-none absolute -bottom-32 -right-32 w-[460px] h-[460px] rounded-full bg-[#D99F5C]/10 dark:bg-[#E5AE6C]/10 blur-3xl"
         />
 
-        <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center min-h-screen">
+        <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center min-h-screen">
           {/* Left Copy */}
           <div className="lg:col-span-6 flex flex-col gap-6">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-[#E5AE6C]/30 w-fit">
