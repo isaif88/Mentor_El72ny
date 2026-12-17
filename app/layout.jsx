@@ -10,7 +10,7 @@ export const metadata = {
   title: 'Mentor El72ny — Competitive Programming Mentorship for BATU ICPC',
   description: 'Competitive programming mentorship for BATU ICPC',
   icons: {
-    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%239A4A00"/><stop offset="60%" stop-color="%239A4A00"/><stop offset="100%" stop-color="%23FBBF24"/></linearGradient></defs><rect width="64" height="64" fill="url(%23g)"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="%23FFFFFF">M</text></svg>',
+    icon: '/icon.svg',
   },
 };
 
