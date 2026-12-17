@@ -27,7 +27,6 @@ export default function CodeReviewPage() {
 
   const fetchReviews = async () => {
     setLoading(true);
-    setError(null);
 
     try {
       const response = await api.get('/code-reviews');
