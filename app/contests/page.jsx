@@ -104,13 +104,7 @@ export default function ContestsPage() {
         </div>
 
         {filteredContests.length > 0 ? (
-          <div className={`grid gap-4 ${
-            filteredContests.length === 1
-              ? 'grid-cols-1 max-w-lg mx-auto'
-              : filteredContests.length === 2
-              ? 'grid-cols-1 sm:grid-cols-2'
-              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-          }`}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredContests.map((contest) => (
               <div key={contest.id} className="p-5 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors">
                 <div className="flex items-start justify-between mb-3">
