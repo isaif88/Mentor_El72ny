@@ -18,62 +18,7 @@ export default function ProblemsetPage() {
     { id: 'greedy', name: 'Greedy' },
   ];
 
-  const [problems, setProblems] = useState([
-    {
-      id: 1,
-      contestId: 1791,
-      index: 'C',
-      name: 'Prepend and Append',
-      rating: 800,
-      tags: ['strings', 'two pointers'],
-      solved: true,
-    },
-    {
-      id: 2,
-      contestId: 1791,
-      index: 'D',
-      name: 'Distinct Split',
-      rating: 1100,
-      tags: ['strings', 'dp'],
-      solved: false,
-    },
-    {
-      id: 3,
-      contestId: 1873,
-      index: 'E',
-      name: 'Building an Aquarium',
-      rating: 1100,
-      tags: ['binary search', 'sortings'],
-      solved: false,
-    },
-    {
-      id: 4,
-      contestId: 1921,
-      index: 'C',
-      name: 'Sending Messages',
-      rating: 900,
-      tags: ['greedy', 'math'],
-      solved: true,
-    },
-    {
-      id: 5,
-      contestId: 1790,
-      index: 'D',
-      name: 'Matryoshkas',
-      rating: 1300,
-      tags: ['greedy', 'implementation'],
-      solved: false,
-    },
-    {
-      id: 6,
-      contestId: 1789,
-      index: 'C',
-      name: 'Serval and Inversion Magic',
-      rating: 1500,
-      tags: ['dp', 'graphs'],
-      solved: false,
-    },
-  ]);
+  const [problems, setProblems] = useState([]);
 
   const toggleSolved = (id) => {
     setProblems((prev) =>

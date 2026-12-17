@@ -10,12 +10,7 @@ import { InteractivePieChart, WeeklyActivityChart } from '../../components/Dashb
 export default function DashboardPage() {
   const { user } = useAuth();
 
-  const [upsolveList, setUpsolveList] = useState([
-    { id: 1, problem: { contestId: 1791, index: 'D', name: 'Distinct Split', rating: 1100, url: 'https://codeforces.com/problemset/problem/1791/D' }, status: 'TODO' },
-    { id: 2, problem: { contestId: 1790, index: 'C', name: 'Premutation', rating: 1200, url: 'https://codeforces.com/problemset/problem/1790/C' }, status: 'TODO' },
-    { id: 3, problem: { contestId: 1789, index: 'C', name: 'Serval and Inversion Magic', rating: 1500, url: 'https://codeforces.com/problemset/problem/1789/C' }, status: 'SOLVED' },
-    { id: 4, problem: { contestId: 1921, index: 'C', name: 'Sending Messages', rating: 900, url: 'https://codeforces.com/problemset/problem/1921/C' }, status: 'TODO' },
-  ]);
+  const [upsolveList, setUpsolveList] = useState([]);
 
   const toggleUpsolveStatus = (id) => {
     setUpsolveList((prev) =>
@@ -75,54 +70,11 @@ export default function DashboardPage() {
     },
   ];
 
-  const skillProfile = [
-    { name: 'Binary Search', score: 90, strength: 'STRONG', solved: 30, failed: 3, bar: 'bg-[#3FA093]' },
-    { name: 'Dynamic Programming', score: 85, strength: 'STRONG', solved: 25, failed: 5, bar: 'bg-[#0F766E]' },
-    { name: 'Greedy', score: 78, strength: 'MEDIUM', solved: 22, failed: 6, bar: 'bg-[#8FBCAD]' },
-    { name: 'Graphs', score: 72, strength: 'MEDIUM', solved: 18, failed: 8, bar: 'bg-[#8FAAB0]' },
-    { name: 'Math', score: 65, strength: 'MEDIUM', solved: 15, failed: 10, bar: 'bg-[#E5AE6C]' },
-    { name: 'Number Theory', score: 45, strength: 'WEAK', solved: 8, failed: 12, bar: 'bg-[#D9775F]' },
-  ];
-
-  const learningPath = [
-    {
-      order: 1,
-      topicName: 'Number Theory Basics',
-      reason: 'Focus area · Weakest topic (45%)',
-      problems: [
-        { contestId: 1744, index: 'A', rating: 800, url: 'https://codeforces.com/problemset/problem/1744/A' },
-        { contestId: 1744, index: 'B', rating: 900, url: 'https://codeforces.com/problemset/problem/1744/B' },
-      ],
-    },
-    {
-      order: 2,
-      topicName: 'Number Theory: Primes & Sieve',
-      reason: 'Prerequisite for advanced math rounds',
-      problems: [
-        { contestId: 1742, index: 'C', rating: 1100, url: 'https://codeforces.com/problemset/problem/1742/C' },
-      ],
-    },
-    {
-      order: 3,
-      topicName: 'GCD / LCM & Modular Arithmetic',
-      reason: 'Build Div. 2 C confidence',
-      problems: [
-        { contestId: 1741, index: 'B', rating: 1200, url: 'https://codeforces.com/problemset/problem/1741/B' },
-      ],
-    },
-  ];
-
-  const resources = [
-    { id: 1, title: 'CP Algorithms - Extended Euclidean & Number Theory', topicName: 'Number Theory', url: 'https://cp-algorithms.com/algebra/extended-euclid-algorithm.html' },
-    { id: 2, title: 'USACO Guide - Modular Arithmetic & Primes', topicName: 'Number Theory', url: 'https://usaco.guide/general/number-theory' },
-    { id: 3, title: 'Codeforces EDU - Binary Search Step 1', topicName: 'Binary Search', url: 'https://codeforces.com/edu/course/2/lesson/2' },
-  ];
-
-  const recentActivity = [
-    { id: 1, problem: { contestId: 1921, index: 'C', name: 'Sending Messages' }, status: 'ANSWERED', createdAt: '2026-12-15', mentor: { name: 'Omar El-Sayed' } },
-    { id: 2, problem: { contestId: 1873, index: 'E', name: 'Building an Aquarium' }, status: 'OPEN', createdAt: '2026-12-14', mentor: null },
-    { id: 3, problem: { contestId: 1789, index: 'B', name: 'Serval and MEX' }, status: 'CLOSED', createdAt: '2026-12-13', mentor: { name: 'Mohamed Adel' } },
-  ];
+  // Will be replaced with real data from backend API
+  const skillProfile = [];
+  const learningPath = [];
+  const resources = [];
+  const recentActivity = [];
 
   const strengthColors = {
     WEAK: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container',

@@ -19,41 +19,7 @@ export default function SavedProblemsPage() {
     notes: '',
   });
 
-  const [savedProblems, setSavedProblems] = useState([
-    {
-      id: 1,
-      contestId: 1791,
-      index: 'C',
-      name: 'Prepend and Append',
-      url: 'https://codeforces.com/problemset/problem/1791/C',
-      topic: 'strings',
-      rating: 800,
-      status: 'SAVED',
-      notes: 'Try simulation approach',
-    },
-    {
-      id: 2,
-      contestId: 1791,
-      index: 'D',
-      name: 'Distinct Split',
-      url: 'https://codeforces.com/problemset/problem/1791/D',
-      topic: 'dp',
-      rating: 1100,
-      status: 'IN_PROGRESS',
-      notes: 'Need to think about prefix sums',
-    },
-    {
-      id: 3,
-      contestId: 1790,
-      index: 'C',
-      name: 'Premutation',
-      url: 'https://codeforces.com/problemset/problem/1790/C',
-      topic: 'constructive',
-      rating: 1200,
-      status: 'SOLVED',
-      notes: 'Permutation cycle idea worked',
-    },
-  ]);
+  const [savedProblems, setSavedProblems] = useState([]);
 
   const toggleStatus = (id) => {
     setSavedProblems((problems) =>
