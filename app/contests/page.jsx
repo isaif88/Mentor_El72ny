@@ -118,7 +118,7 @@ export default function ContestsPage() {
                   </div>
                   <span className={`px-2 py-1 rounded-lg font-label text-label-xs shrink-0 ${
                     contest.status === 'upcoming'
-                      ? 'bg-[#D99F5C] dark:bg-[#E5AE6C] text-white'
+                      ? 'bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary'
                       : contest.status === 'live'
                       ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
                       : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant'
