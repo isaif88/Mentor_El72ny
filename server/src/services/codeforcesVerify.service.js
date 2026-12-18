@@ -1,23 +1,48 @@
 import { prisma } from '../utils/prisma.js';
 import { AppError } from '../utils/AppError.js';
-import { getUserInfo, getUserSubmissions } from './codeforces/index.js';
+import { getProblemset, getUserInfo, getUserSubmissions } from './codeforces/index.js';
+import { findChallengeSubmission, pickChallengeProblem } from './verification/challengeRules.js';
 import { syncLearnerTopicScores } from './topicScore.service.js';
 
-const CHALLENGE_CONTEST_ID = 4;
-const CHALLENGE_PROBLEM_INDEX = 'A';
-const CHALLENGE_PROBLEM_NAME = 'Watermelon';
-const CHALLENGE_TTL_MS = 10 * 60 * 1000;
+const DEFAULT_WINDOW_MINUTES = 10;
+
+// VERIFY_WINDOW_MINUTES from .env, default 10.
+function windowMs() {
+  const minutes = Number(process.env.VERIFY_WINDOW_MINUTES);
+  return (minutes > 0 ? minutes : DEFAULT_WINDOW_MINUTES) * 60 * 1000;
+}
+
+// 409 if another account already verified this handle (handles are case-insensitive).
+async function assertHandleFree(userId, handle) {
+  const where = {
+    cfHandle: { equals: handle, mode: 'insensitive' },
+    cfVerified: true,
+    userId: { not: userId },
+  };
+  const [learner, mentor] = await Promise.all([
+    prisma.learnerProfile.findFirst({ where, select: { id: true } }),
+    prisma.mentorProfile.findFirst({ where, select: { id: true } }),
+  ]);
+  if (learner || mentor) {
+    throw new AppError(409, 'CONFLICT', 'This Codeforces handle is already verified by another account');
+  }
+}
 
 export async function startVerification(userId, handle) {
   const info = await getUserInfo(handle);
-  const expiresAt = new Date(Date.now() + CHALLENGE_TTL_MS);
+  await assertHandleFree(userId, info.handle);
 
+  const problem = pickChallengeProblem(await getProblemset());
+  const expiresAt = new Date(Date.now() + windowMs());
+
+  // Only one active challenge per user.
+  await prisma.verificationChallenge.deleteMany({ where: { userId } });
   await prisma.verificationChallenge.create({
     data: {
       userId,
       handle: info.handle,
-      contestId: CHALLENGE_CONTEST_ID,
-      problemIndex: CHALLENGE_PROBLEM_INDEX,
+      contestId: problem.contestId,
+      problemIndex: problem.index,
       expiresAt,
     },
   });
@@ -25,12 +50,12 @@ export async function startVerification(userId, handle) {
   return {
     handle: info.handle,
     challenge: {
-      contestId: CHALLENGE_CONTEST_ID,
-      index: CHALLENGE_PROBLEM_INDEX,
-      problemName: CHALLENGE_PROBLEM_NAME,
-      problemUrl: `https://codeforces.com/contest/${CHALLENGE_CONTEST_ID}/problem/${CHALLENGE_PROBLEM_INDEX}`,
+      contestId: problem.contestId,
+      index: problem.index,
+      problemName: problem.name,
+      problemUrl: `https://codeforces.com/problemset/problem/${problem.contestId}/${problem.index}`,
       instruction:
-        'Make any submission (for example, a Compilation Error) to this problem strictly after this challenge starts (wait at least 1 second) and before expiresAt.',
+        'Submit code that does not compile (a Compilation Error) to this problem before expiresAt.',
     },
     expiresAt: expiresAt.toISOString(),
   };
@@ -50,21 +75,15 @@ export async function checkVerification(userId, role) {
     return { verified: false, reason: 'EXPIRED' };
   }
 
-  const submissions = await getUserSubmissions(challenge.handle, 20, { fresh: true });
-  const windowStartSec = Math.floor(challenge.createdAt.getTime() / 1000);
-
-  const matched = submissions.find(
-    (sub) =>
-      sub.contestId === challenge.contestId &&
-      String(sub.problem?.index || '').toUpperCase() === challenge.problemIndex &&
-      sub.creationTimeSeconds > windowStartSec
-  );
+  const submissions = await getUserSubmissions(challenge.handle, 50, { fresh: true });
+  const matched = findChallengeSubmission(submissions, challenge);
 
   if (!matched) {
     return { verified: false, reason: 'SUBMISSION_NOT_FOUND' };
   }
 
   const info = await getUserInfo(challenge.handle);
+  await assertHandleFree(userId, info.handle); // someone may have verified it meanwhile
 
   await prisma.$transaction(async (tx) => {
     if (role === 'LEARNER') {
@@ -82,7 +101,7 @@ export async function checkVerification(userId, role) {
         Boolean(existingMentor?.cfHandle) &&
         existingMentor.cfHandle.toLowerCase() !== info.handle.toLowerCase();
       const nextStatus =
-        existingMentor?.status === 'APPROED' && handleChanged
+        existingMentor?.status === 'APPROVED' && handleChanged
           ? 'PENDING'
           : existingMentor?.status;
 
