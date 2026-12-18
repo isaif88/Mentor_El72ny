@@ -32,6 +32,7 @@ router.post(
 router.get('/me/dashboard', learnerController.getMyDashboard);
 router.get('/me/analytics', learnerController.getMyAnalytics);
 router.get('/me/learning-path', learnerController.getMyLearningPath);
+router.get('/me/recommended-mentors', learnerController.getMyRecommendedMentors);
 
 router.get(
   '/me/saved-problems',
