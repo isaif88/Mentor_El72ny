@@ -48,9 +48,32 @@ async function canAccessRequestChat(userId, requestId) {
 }
 
 export function initSocket(httpServer) {
+  const rawOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  const allowedOrigins = new Set(rawOrigins);
+  for (const origin of rawOrigins) {
+    try {
+      const u = new URL(origin);
+      if (u.hostname.startsWith('www.')) {
+        allowedOrigins.add(`${u.protocol}//${u.hostname.slice(4)}${u.port ? `:${u.port}` : ''}`);
+      } else if (u.hostname !== 'localhost' && !/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)) {
+        allowedOrigins.add(`${u.protocol}//www.${u.hostname}${u.port ? `:${u.port}` : ''}`);
+      }
+    } catch {
+      // ignore malformed origin
+    }
+  }
+
   const io = new Server(httpServer, {
     cors: {
-      origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.has(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error('CORS_NOT_ALLOWED'), false);
+      },
       credentials: true,
     },
   });
