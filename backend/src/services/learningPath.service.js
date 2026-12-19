@@ -1,18 +1,20 @@
 import { prisma } from '../utils/prisma.js';
 import { AppError } from '../utils/AppError.js';
-import { getTopicGraph, hasCycle, recommendNextTopics } from './graph/index.js';
+import { getTopicGraph, hasCycle } from './graph/index.js';
+import { getProblemset, getUserInfo, getUserSubmissions } from './codeforces/index.js';
+import { buildLearningPath } from './analysis/buildLearningPath.js';
 
 export async function getLearnerLearningPath(userId) {
   const profile = await prisma.learnerProfile.findUnique({
     where: { userId },
-    select: { id: true },
+    select: { id: true, cfHandle: true, cfVerified: true },
   });
 
   if (!profile) {
     throw new AppError(404, 'NOT_FOUND', 'Learner profile not found');
   }
 
-  const [{ topics, prerequisites }, topicScores] = await Promise.all([
+  const [{ topics, prerequisites }, scores] = await Promise.all([
     getTopicGraph(),
     prisma.topicScore.findMany({
       where: { learnerProfileId: profile.id },
@@ -20,10 +22,31 @@ export async function getLearnerLearningPath(userId) {
     }),
   ]);
 
-  const path = recommendNextTopics(topics, prerequisites, topicScores);
+  // No scores yet (skill profile never refreshed): nothing to recommend.
+  if (scores.length === 0 || !profile.cfVerified || !profile.cfHandle) {
+    return { items: [] };
+  }
+
+  const [user, submissions, problems] = await Promise.all([
+    getUserInfo(profile.cfHandle),
+    getUserSubmissions(profile.cfHandle, 1000),
+    getProblemset(),
+  ]);
+  const solved = new Set(
+    submissions
+      .filter((s) => s.verdict === 'OK')
+      .map((s) => `${s.contestId}:${s.problem.index}`)
+  );
+
   return {
-    items: path,
-    nextRecommended: path.filter((item) => item.recommended).slice(0, 5),
+    items: buildLearningPath({
+      topics,
+      prerequisites,
+      scores,
+      problems,
+      solved,
+      rating: user.rating,
+    }),
   };
 }
 

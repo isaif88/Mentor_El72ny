@@ -1,13 +1,20 @@
+import { readFile } from 'node:fs/promises';
 import { AppError } from '../../utils/AppError.js';
 
 const CF_API_BASE = 'https://codeforces.com/api';
-const PROBLEM_CACHE_TTL_MS = 5 * 60 * 1000;
+const USER_CACHE_TTL_MS = 10 * 60 * 1000;
+const SUBMISSIONS_CACHE_TTL_MS = 5 * 60 * 1000;
+const PROBLEM_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const FIXTURES_DIR = new URL('../../../data/fixtures/', import.meta.url);
 export const CF_MIN_INTERVAL_MS = 2000;
 
 let problemCache = {
   expiresAt: 0,
   byKey: new Map(),
 };
+
+// Cache for user info and submissions: key -> { expiresAt, value }
+const userCache = new Map();
 
 let lastRequestAt = 0;
 let throttleChain = Promise.resolve();
@@ -16,6 +23,32 @@ export function resetCfStateForTest() {
   lastRequestAt = 0;
   throttleChain = Promise.resolve();
   problemCache = { expiresAt: 0, byKey: new Map() };
+  userCache.clear();
+}
+
+// Demo backup: CF_USE_FIXTURES=true reads JSON files instead of calling Codeforces.
+const useFixtures = () => process.env.CF_USE_FIXTURES === 'true';
+
+async function readFixture(name) {
+  return JSON.parse(await readFile(new URL(name, FIXTURES_DIR), 'utf8'));
+}
+
+async function fixtureForHandle(name, handle) {
+  const data = await readFixture(name);
+  const key = String(handle).trim().toLowerCase();
+  if (!Object.hasOwn(data, key)) {
+    throw new AppError(404, 'NOT_FOUND', `Codeforces user '${handle}' not found`);
+  }
+  return data[key];
+}
+
+// fresh = true skips the cached value (verification needs the newest data).
+async function cached(key, ttlMs, load, fresh = false) {
+  const hit = userCache.get(key);
+  if (!fresh && hit && hit.expiresAt > Date.now()) return hit.value;
+  const value = await load();
+  userCache.set(key, { expiresAt: Date.now() + ttlMs, value });
+  return value;
 }
 
 function scheduleCfRequest(fn) {
@@ -32,7 +65,17 @@ function scheduleCfRequest(fn) {
   return run;
 }
 
+// One retry when Codeforces is unavailable. "Not found" is not retried.
 async function fetchCf(path) {
+  try {
+    return await fetchCfOnce(path);
+  } catch (err) {
+    if (err.code !== 'CF_UNAVAILABLE') throw err;
+    return fetchCfOnce(path);
+  }
+}
+
+async function fetchCfOnce(path) {
   return scheduleCfRequest(async () => {
     let response;
     try {
@@ -66,12 +109,16 @@ async function fetchCf(path) {
 }
 
 export async function getUserInfo(handle) {
-  const encoded = encodeURIComponent(String(handle).trim());
-  const users = await fetchCf(`/user.info?handles=${encoded}`);
-  const user = users?.[0];
-  if (!user) {
-    throw new AppError(404, 'NOT_FOUND', `Codeforces user '${handle}' not found`);
-  }
+  const clean = String(handle).trim();
+  const user = useFixtures()
+    ? await fixtureForHandle('users.json', clean)
+    : await cached(`user:${clean.toLowerCase()}`, USER_CACHE_TTL_MS, async () => {
+        const users = await fetchCf(`/user.info?handles=${encodeURIComponent(clean)}`);
+        if (!users?.[0]) {
+          throw new AppError(404, 'NOT_FOUND', `Codeforces user '${handle}' not found`);
+        }
+        return users[0];
+      });
 
   return {
     handle: user.handle,
@@ -82,10 +129,22 @@ export async function getUserInfo(handle) {
   };
 }
 
-export async function getUserSubmissions(handle, count = 20) {
-  const encoded = encodeURIComponent(String(handle).trim());
-  const submissions = await fetchCf(`/user.status?handle=${encoded}&from=1&count=${count}`);
-  return Array.isArray(submissions) ? submissions : [];
+export async function getUserSubmissions(handle, count = 20, { fresh = false } = {}) {
+  const clean = String(handle).trim();
+  if (useFixtures()) {
+    return (await fixtureForHandle('submissions.json', clean)).slice(0, count);
+  }
+
+  return cached(
+    `submissions:${clean.toLowerCase()}:${count}`,
+    SUBMISSIONS_CACHE_TTL_MS,
+    async () => {
+      const path = `/user.status?handle=${encodeURIComponent(clean)}&from=1&count=${count}`;
+      const submissions = await fetchCf(path);
+      return Array.isArray(submissions) ? submissions : [];
+    },
+    fresh
+  );
 }
 
 async function getProblemMap() {
@@ -94,7 +153,9 @@ async function getProblemMap() {
     return problemCache.byKey;
   }
 
-  const result = await fetchCf('/problemset.problems');
+  const result = useFixtures()
+    ? { problems: await readFixture('problems.json') }
+    : await fetchCf('/problemset.problems');
   const map = new Map();
   for (const p of result?.problems ?? []) {
     const key = `${p.contestId}:${String(p.index).toUpperCase()}`;
@@ -109,6 +170,21 @@ async function getProblemMap() {
   return map;
 }
 
+// All problems of the problemset (for the learning path).
+export async function getProblemset() {
+  const problems = [...(await getProblemMap()).values()];
+  return problems
+    .filter((p) => p.contestId !== undefined)
+    .map((p) => ({
+      contestId: p.contestId,
+      index: p.index,
+      name: p.name,
+      tags: p.tags ?? [],
+      rating: p.rating ?? null,
+      url: `https://codeforces.com/problemset/problem/${p.contestId}/${p.index}`,
+    }));
+}
+
 export async function getProblem(contestId, index) {
   const numericContestId = Number(contestId);
   const normalizedIndex = String(index).trim().toUpperCase();
@@ -117,7 +193,7 @@ export async function getProblem(contestId, index) {
   const map = await getProblemMap();
   let problem = map.get(key);
 
-  if (!problem) {
+  if (!problem && !useFixtures()) {
     const standings = await fetchCf(
       `/contest.standings?contestId=${numericContestId}&from=1&count=1`
     );
