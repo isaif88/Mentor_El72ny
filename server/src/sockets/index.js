@@ -1,23 +1,49 @@
 import { Server } from 'socket.io';
-import jwt from 'jsonwebtoken';
+import { z } from 'zod';
 import { prisma } from '../utils/prisma.js';
+import { verifyJwt } from '../utils/jwt.js';
 
 let ioInstance = null;
 
-async function canAccessRequestChat(userId, requestId) {
-  if (!requestId || typeof requestId !== 'string') {
-    return false;
-  }
+const chatJoinSchema = z.object({ requestId: z.string().min(1).max(100) }).strict();
+const chatSendSchema = z
+  .object({
+    requestId: z.string().min(1).max(100),
+    text: z.string().trim().min(1).max(2000),
+  })
+  .strict();
+const conversationJoinSchema = z
+  .object({ conversationId: z.string().min(1).max(100) })
+  .strict();
 
+function createSocketEventLimiter(maxEvents = 20, windowMs = 10000) {
+  let count = 0;
+  let resetAt = Date.now() + windowMs;
+  return () => {
+    const now = Date.now();
+    if (now >= resetAt) {
+      count = 0;
+      resetAt = now + windowMs;
+    }
+    count += 1;
+    return count <= maxEvents;
+  };
+}
+
+async function isContestModeActive() {
+  const setting = await prisma.appSetting.findUnique({
+    where: { key: 'contestMode' },
+    select: { value: true },
+  });
+  return setting?.value === 'true';
+}
+
+async function canAccessRequestChat(userId, requestId) {
   const request = await prisma.helpRequest.findUnique({
     where: { id: requestId },
     select: { learnerId: true, mentorId: true },
   });
-
-  if (!request) {
-    return false;
-  }
-
+  if (!request) return false;
   return request.learnerId === userId || request.mentorId === userId;
 }
 
@@ -36,46 +62,69 @@ export function initSocket(httpServer) {
         return next(new Error('UNAUTHENTICATED'));
       }
 
-      const secret = process.env.JWT_SECRET;
-      if (!secret) {
-        return next(new Error('INTERNAL_ERROR'));
-      }
-
       let payload;
       try {
-        payload = jwt.verify(token, secret);
+        payload = verifyJwt(token);
       } catch {
+        return next(new Error('UNAUTHENTICATED'));
+      }
+
+      if (!payload || typeof payload.sub !== 'string' || !payload.sub) {
         return next(new Error('UNAUTHENTICATED'));
       }
 
       const user = await prisma.user.findUnique({
         where: { id: payload.sub },
-        select: { id: true, role: true, isSuspended: true },
+        select: {
+          id: true,
+          role: true,
+          isSuspended: true,
+          emailVerified: true,
+          tokenVersion: true,
+        },
       });
 
-      if (!user || user.isSuspended) {
+      if (!user) {
+        return next(new Error('UNAUTHENTICATED'));
+      }
+
+      if (typeof user.tokenVersion === 'number' && payload.tv !== user.tokenVersion) {
+        return next(new Error('UNAUTHENTICATED'));
+      }
+
+      if (user.isSuspended || user.emailVerified === false) {
         return next(new Error('FORBIDDEN'));
       }
 
       socket.user = { id: user.id, role: user.role };
       return next();
-    } catch (err) {
-      return next(err);
+    } catch {
+      return next(new Error('UNAUTHENTICATED'));
     }
   });
 
   io.on('connection', (socket) => {
+    const allowEvent = createSocketEventLimiter();
     socket.join(`user:${socket.user.id}`);
 
     socket.on('chat:join', async (payload, ack) => {
       try {
-        const requestId = payload?.requestId;
-        const allowed = await canAccessRequestChat(socket.user.id, requestId);
+        if (!allowEvent()) {
+          if (typeof ack === 'function') ack({ ok: false, error: 'RATE_LIMITED' });
+          return;
+        }
+        const parsed = chatJoinSchema.safeParse(payload);
+        if (!parsed.success) {
+          if (typeof ack === 'function') ack({ ok: false, error: 'VALIDATION_ERROR' });
+          return;
+        }
+
+        const allowed = await canAccessRequestChat(socket.user.id, parsed.data.requestId);
         if (!allowed) {
           if (typeof ack === 'function') ack({ ok: false, error: 'FORBIDDEN' });
           return;
         }
-        socket.join(`chat:${requestId}`);
+        socket.join(`chat:${parsed.data.requestId}`);
         if (typeof ack === 'function') ack({ ok: true });
       } catch {
         if (typeof ack === 'function') ack({ ok: false, error: 'INTERNAL_ERROR' });
@@ -84,26 +133,32 @@ export function initSocket(httpServer) {
 
     socket.on('chat:send', async (payload, ack) => {
       try {
-        const requestId = payload?.requestId;
-        const rawText = payload?.text;
-        const text = typeof rawText === 'string' ? rawText.trim() : '';
-
-        if (!text || text.length > 2000) {
+        if (!allowEvent()) {
+          if (typeof ack === 'function') ack({ ok: false, error: 'RATE_LIMITED' });
+          return;
+        }
+        const parsed = chatSendSchema.safeParse(payload);
+        if (!parsed.success) {
           if (typeof ack === 'function') ack({ ok: false, error: 'VALIDATION_ERROR' });
           return;
         }
 
-        const allowed = await canAccessRequestChat(socket.user.id, requestId);
+        if (await isContestModeActive()) {
+          if (typeof ack === 'function') ack({ ok: false, error: 'CONTEST_MODE_ACTIVE' });
+          return;
+        }
+
+        const allowed = await canAccessRequestChat(socket.user.id, parsed.data.requestId);
         if (!allowed) {
           if (typeof ack === 'function') ack({ ok: false, error: 'FORBIDDEN' });
           return;
         }
 
-        io.to(`chat:${requestId}`).emit('chat:message', {
-          requestId,
+        io.to(`chat:${parsed.data.requestId}`).emit('chat:message', {
+          requestId: parsed.data.requestId,
           senderId: socket.user.id,
           senderRole: socket.user.role,
-          text,
+          text: parsed.data.text,
           createdAt: new Date().toISOString(),
         });
 
@@ -115,14 +170,18 @@ export function initSocket(httpServer) {
 
     socket.on('conversation:join', async (payload, ack) => {
       try {
-        const conversationId = payload?.conversationId;
-        if (!conversationId || typeof conversationId !== 'string') {
+        if (!allowEvent()) {
+          if (typeof ack === 'function') ack({ ok: false, error: 'RATE_LIMITED' });
+          return;
+        }
+        const parsed = conversationJoinSchema.safeParse(payload);
+        if (!parsed.success) {
           if (typeof ack === 'function') ack({ ok: false, error: 'VALIDATION_ERROR' });
           return;
         }
 
         const conv = await prisma.conversation.findUnique({
-          where: { id: conversationId },
+          where: { id: parsed.data.conversationId },
           select: { learnerId: true, mentorId: true },
         });
         if (!conv || (conv.learnerId !== socket.user.id && conv.mentorId !== socket.user.id)) {
@@ -130,7 +189,7 @@ export function initSocket(httpServer) {
           return;
         }
 
-        socket.join(`conversation:${conversationId}`);
+        socket.join(`conversation:${parsed.data.conversationId}`);
         if (typeof ack === 'function') ack({ ok: true });
       } catch {
         if (typeof ack === 'function') ack({ ok: false, error: 'INTERNAL_ERROR' });

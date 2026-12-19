@@ -42,28 +42,28 @@ const WORKFLOW_STEPS = [
     icon: 'verified_user',
     title: 'Verify Your Handle',
     description: 'Prove Codeforces ownership with a zero-password submission check and sync your submission history in seconds.',
-    color: '#2E7D74',
+    color: '#1F8ACB',
   },
   {
     step: '02',
     icon: 'hub',
     title: 'Map Skill Strengths',
     description: 'See your accuracy across DP, Graphs, Greedy, Binary Search, and Number Theory with a personalized Learning Path.',
-    color: '#D99F5C',
+    color: '#F9B916',
   },
   {
     step: '03',
     icon: 'psychology',
     title: 'Request Guided Hints',
     description: 'Stuck on WA or TLE? Submit your code and get routed directly to a verified mentor who specializes in that topic.',
-    color: '#7EA99B',
+    color: '#CA2129',
   },
   {
     step: '04',
     icon: 'trending_up',
     title: 'Upsolve & Level Up',
     description: 'Unlock progressive Hint Ladder steps without spoiling the fun, mark problems upsolved, and watch your rating climb.',
-    color: '#C46551',
+    color: '#1F8ACB',
   },
 ];
 
@@ -107,14 +107,14 @@ const ROLE_TABS = {
 };
 
 const TOPICS = [
-  { name: 'Dynamic Programming', count: '420+ problems', icon: 'grid_on', color: '#2E7D74' },
-  { name: 'Graphs & Trees', count: '310+ problems', icon: 'account_tree', color: '#D99F5C' },
-  { name: 'Binary Search', count: '260+ problems', icon: 'search', color: '#7EA99B' },
-  { name: 'Number Theory', count: '190+ problems', icon: 'calculate', color: '#C46551' },
-  { name: 'Greedy & Constructive', count: '510+ problems', icon: 'bolt', color: '#D99F5C' },
-  { name: 'Two Pointers', count: '180+ problems', icon: 'compare_arrows', color: '#2E7D74' },
-  { name: 'Segment Trees', count: '140+ problems', icon: 'park', color: '#C46551' },
-  { name: 'Bitmasks & Math', count: '220+ problems', icon: 'memory', color: '#7EA99B' },
+  { name: 'Dynamic Programming', count: '420+ problems', icon: 'grid_on', color: '#1F8ACB' },
+  { name: 'Graphs & Trees', count: '310+ problems', icon: 'account_tree', color: '#F9B916' },
+  { name: 'Binary Search', count: '260+ problems', icon: 'search', color: '#CA2129' },
+  { name: 'Number Theory', count: '190+ problems', icon: 'calculate', color: '#1F8ACB' },
+  { name: 'Greedy & Constructive', count: '510+ problems', icon: 'bolt', color: '#F9B916' },
+  { name: 'Two Pointers', count: '180+ problems', icon: 'compare_arrows', color: '#CA2129' },
+  { name: 'Segment Trees', count: '140+ problems', icon: 'park', color: '#1F8ACB' },
+  { name: 'Bitmasks & Math', count: '220+ problems', icon: 'memory', color: '#F9B916' },
 ];
 
 const TESTIMONIALS = [
@@ -122,19 +122,19 @@ const TESTIMONIALS = [
     name: 'Youssef Tarek',
     role: 'BATU ICPC Trainee · 980 -> 1340 CF',
     quote: 'Reading editorials always spoiled the whole idea. Level 1 & 2 hints showed me I just had a 32-bit overflow—I solved it myself and actually remembered it in the next round.',
-    color: '#2E7D74',
+    color: '#1F8ACB',
   },
   {
     name: 'Omar El-Sayed',
     role: 'Verified Mentor · 1742 CF',
     quote: 'The sanitized 2-pane workspace and AI hint drafts cut my mentoring time in half while keeping every hint constructive and spoiler-free.',
-    color: '#D99F5C',
+    color: '#F9B916',
   },
   {
     name: 'Salma Adel',
     role: 'BATU ICPC Committee Lead',
     quote: 'Contest Mode gives us peace of mind during official practice contests, and topic diagnostics help us spot where freshmen struggle most.',
-    color: '#C46551',
+    color: '#CA2129',
   },
 ];
 
@@ -155,34 +155,49 @@ export default function LandingPage() {
 
   return (
     <div className="flex-1 flex flex-col">
+      {/* Codeforces Tri-Color Accent Bar (Yellow, Blue, Red) */}
+      <div className="grid grid-cols-3 h-1 w-full">
+        <div className="bg-[#F9B916]" />
+        <div className="bg-[#1F8ACB]" />
+        <div className="bg-[#CA2129]" />
+      </div>
+
       {/* HERO SECTION */}
       <section className="relative overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background">
         {/* Subtle decorative background gradients */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-[#2E7D74]/10 dark:bg-[#3FA093]/10 blur-3xl"
+          className="pointer-events-none absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-[#1F8ACB]/12 dark:bg-[#3898EC]/12 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -right-32 w-[460px] h-[460px] rounded-full bg-[#D99F5C]/10 dark:bg-[#E5AE6C]/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-32 -right-32 w-[460px] h-[460px] rounded-full bg-[#CA2129]/10 dark:bg-[#EF4444]/10 blur-3xl"
         />
 
         <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Copy */}
-          <div className="lg:col-span-6 flex flex-col gap-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-[#E5AE6C]/30 w-fit">
-              <span className="w-2 h-2 rounded-full bg-[#E5AE6C] animate-pulse" />
-              <span className="font-label text-label-sm text-[#C48A3A] dark:text-[#E5AE6C]">
+          <div className="lg:col-span-6 flex flex-col gap-6 animate-fade-up">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant w-fit">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-3 rounded-sm bg-[#F9B916]" />
+                <span className="w-2 h-3.5 rounded-sm bg-[#1F8ACB]" />
+                <span className="w-2 h-2.5 rounded-sm bg-[#CA2129]" />
+              </span>
+              <span className="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
                 BATU ICPC · Competitive Programming Mentorship
               </span>
             </div>
 
             <h1 className="font-headline text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.1] text-light-on-surface dark:text-dark-on-surface">
               Master Algorithms with{' '}
-              <span className="text-[#D99F5C] dark:text-[#E5AE6C]">
+              <span className="text-[#1F8ACB] dark:text-[#3898EC]">
                 Progressive Hints
               </span>
-              , Not Spoilers.
+              , Not{' '}
+              <span className="text-[#CA2129] dark:text-[#EF4444]">
+                Spoilers
+              </span>
+              .
             </h1>
 
             <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xl leading-relaxed">
@@ -225,7 +240,7 @@ export default function LandingPage() {
             {/* Trust / Quick Stats */}
             <div className="grid grid-cols-3 gap-4 pt-6 border-t border-light-outline-variant dark:border-dark-outline-variant max-w-lg">
               <div>
-                <p className="font-headline text-2xl font-bold text-light-on-surface dark:text-dark-on-surface">
+                <p className="font-headline text-2xl font-bold text-[#1F8ACB] dark:text-[#3898EC]">
                   4 Levels
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -233,7 +248,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div>
-                <p className="font-headline text-2xl font-bold text-[#D99F5C] dark:text-[#E5AE6C]">
+                <p className="font-headline text-2xl font-bold text-[#D99B00] dark:text-[#FACC15]">
                   &lt; 15 min
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -241,7 +256,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div>
-                <p className="font-headline text-2xl font-bold text-[#C46551] dark:text-[#D9775F]">
+                <p className="font-headline text-2xl font-bold text-[#CA2129] dark:text-[#EF4444]">
                   100%
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -292,7 +307,7 @@ export default function LandingPage() {
               {/* Interactive Hint Ladder Switcher */}
               <div className="p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-label text-label-sm uppercase tracking-wider text-[#C48A3A] dark:text-[#E5AE6C] flex items-center gap-1.5">
+                  <span className="font-label text-label-sm uppercase tracking-wider text-[#1F8ACB] dark:text-[#3898EC] flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">stairs</span>
                     Interactive Hint Ladder Preview
                   </span>
@@ -345,14 +360,14 @@ export default function LandingPage() {
       <section className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
         <div className="max-w-screen-2xl mx-auto px-gutter-lg py-10 grid grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { value: '1,400+', label: 'Problems Upsolved', icon: 'task_alt', color: '#2E7D74' },
-            { value: '35+', label: 'Verified BATU Mentors', icon: 'psychology', color: '#D99F5C' },
-            { value: '94%', label: 'Hints Rated Helpful', icon: 'thumb_up', color: '#7EA99B' },
-            { value: '24/7', label: 'Skill & Path Tracking', icon: 'insights', color: '#C46551' },
+            { value: '1,400+', label: 'Problems Upsolved', icon: 'task_alt', color: '#1F8ACB' },
+            { value: '35+', label: 'Verified BATU Mentors', icon: 'psychology', color: '#F9B916' },
+            { value: '94%', label: 'Hints Rated Helpful', icon: 'thumb_up', color: '#1F8ACB' },
+            { value: '24/7', label: 'Skill & Path Tracking', icon: 'insights', color: '#CA2129' },
           ].map((stat) => (
             <div
               key={stat.label}
-              className="relative flex items-center gap-4 p-4 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden"
+              className="relative flex items-center gap-4 p-4 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden card-interactive"
             >
               <div className="absolute top-0 left-0 right-0 h-0.5" style={{ backgroundColor: stat.color }} aria-hidden="true" />
               <div
@@ -433,9 +448,9 @@ export default function LandingPage() {
 
             <div className="inline-flex p-1 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant w-fit">
               {[
-                { key: 'LEARNER', label: 'For Learners', icon: 'school', color: '#3FA093' },
-                { key: 'MENTOR', label: 'For Mentors', icon: 'psychology', color: '#E5AE6C' },
-                { key: 'ADMIN', label: 'For Committee', icon: 'shield_person', color: '#D9775F' },
+                { key: 'LEARNER', label: 'For Learners', icon: 'school', color: '#1F8ACB', textColor: '#FFFFFF' },
+                { key: 'MENTOR', label: 'For Mentors', icon: 'psychology', color: '#F9B916', textColor: '#0F172A' },
+                { key: 'ADMIN', label: 'For Committee', icon: 'shield_person', color: '#CA2129', textColor: '#FFFFFF' },
               ].map((tab) => {
                 const active = activeRole === tab.key;
                 return (
@@ -443,12 +458,12 @@ export default function LandingPage() {
                     key={tab.key}
                     type="button"
                     onClick={() => setActiveRole(tab.key)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-label text-label-md transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-label text-label-md transition-all cursor-pointer"
                     style={active
-                      ? { backgroundColor: tab.color, color: '#141C1E' }
+                      ? { backgroundColor: tab.color, color: tab.textColor }
                       : { color: 'inherit' }}
                   >
-                    <span className={`material-symbols-outlined text-[18px] ${active ? '' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}`} style={active ? { color: '#141C1E' } : { color: tab.color }}>{tab.icon}</span>
+                    <span className={`material-symbols-outlined text-[18px] ${active ? '' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}`} style={active ? { color: tab.textColor } : { color: tab.color }}>{tab.icon}</span>
                     <span className={active ? '' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}>{tab.label}</span>
                   </button>
                 );
@@ -457,7 +472,7 @@ export default function LandingPage() {
           </div>
 
           <div className="relative overflow-hidden rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-6 lg:p-10">
-            <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: ({ LEARNER: '#3FA093', MENTOR: '#E5AE6C', ADMIN: '#D9775F' })[activeRole] }} aria-hidden="true" />
+            <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: ({ LEARNER: '#1F8ACB', MENTOR: '#F9B916', ADMIN: '#CA2129' })[activeRole] }} aria-hidden="true" />
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 mb-8 border-b border-light-outline-variant dark:border-dark-outline-variant">
               <div>
                 <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface mb-2">
@@ -468,16 +483,16 @@ export default function LandingPage() {
                 </p>
               </div>
               <Link href={user ? currentRole.ctaHref : '/login'} className="shrink-0">
-                <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors cursor-pointer bg-[#E5AE6C] text-[#1A1A1A] hover:bg-[#D99A52]">
+                <Button variant="primary" size="lg">
                   <span>{currentRole.ctaLabel}</span>
                   <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </button>
+                </Button>
               </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {currentRole.highlights.map((h, idx) => {
-                const colors = ['#E5AE6C', '#3FA093', '#D9775F', '#8FAAB0'];
+                const colors = ['#1F8ACB', '#F9B916', '#CA2129', '#3898EC'];
                 const c = colors[idx % colors.length];
                 return (
                 <div
@@ -515,7 +530,7 @@ export default function LandingPage() {
               Practice Across Every Core ICPC Topic
             </h2>
           </div>
-          <Link href="/problemset" className="font-label text-label-md text-[#C48A3A] dark:text-[#E5AE6C] hover:underline inline-flex items-center gap-1">
+          <Link href="/problemset" className="font-label text-label-md text-[#1F8ACB] dark:text-[#3898EC] hover:underline inline-flex items-center gap-1">
             <span>Explore Full Problemset</span>
             <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
           </Link>
@@ -594,68 +609,68 @@ export default function LandingPage() {
 
       {/* FINAL CTA */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16">
-        <div className="relative overflow-hidden rounded-3xl border border-[#E5AE6C]/30 bg-[#141C1E] p-8 lg:p-12">
+        <div className="relative overflow-hidden rounded-3xl border border-[#1F8ACB]/30 bg-[#0B1120] p-8 lg:p-12">
           {/* decorative glows */}
-          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(229,174,108,0.28)' }} />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(217,119,95,0.22)' }} />
-          <div aria-hidden="true" className="pointer-events-none absolute top-10 left-10 w-40 h-40 rounded-full blur-2xl" style={{ backgroundColor: 'rgba(63,160,147,0.18)' }} />
+          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(31,138,203,0.28)' }} />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(202,33,41,0.22)' }} />
+          <div aria-hidden="true" className="pointer-events-none absolute top-10 left-10 w-40 h-40 rounded-full blur-2xl" style={{ backgroundColor: 'rgba(249,185,22,0.18)' }} />
 
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#E5AE6C]/30 bg-[#E5AE6C]/10 mb-5">
-                <span className="w-2 h-2 rounded-full bg-[#E5AE6C] animate-pulse" />
-                <span className="font-label text-label-sm text-[#E5AE6C] tracking-wide">Your next Accepted is one hint away</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#F9B916]/30 bg-[#F9B916]/10 mb-5">
+                <span className="w-2 h-2 rounded-full bg-[#F9B916] animate-pulse" />
+                <span className="font-label text-label-sm text-[#FACC15] tracking-wide">Your next Accepted is one hint away</span>
               </div>
 
-              <h2 className="font-headline text-3xl lg:text-5xl font-bold leading-tight text-[#E7F0F0] mb-4">
-                Turn <span className="text-[#D9775F]">Wrong Answer</span> into <span className="text-[#3FA093]">Accepted.</span>
+              <h2 className="font-headline text-3xl lg:text-5xl font-bold leading-tight text-white mb-4">
+                Turn <span className="text-[#EF4444]">Wrong Answer</span> into <span className="text-[#3898EC]">Accepted.</span>
               </h2>
 
-              <p className="font-body text-body-lg text-[#8FAAB0] max-w-xl leading-relaxed mb-8">
+              <p className="font-body text-body-lg text-[#94A3B8] max-w-xl leading-relaxed mb-8">
                 Join BATU ICPC learners and mentors today—or jump straight into our instant demo accounts to explore the full dashboard and analytics.
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
                 <Link href={user ? dashboardHref : '/register'}>
-                  <button className="group px-7 py-3.5 rounded-xl bg-[#E5AE6C] text-[#1A1A1A] font-label text-label-lg hover:bg-[#F0C182] transition-all cursor-pointer shadow-[0_8px_24px_rgba(229,174,108,0.25)] inline-flex items-center gap-2">
+                  <Button variant="primary" size="lg" className="px-7 py-3.5">
                     <span>{user ? 'Open Dashboard' : 'Create Free Account'}</span>
-                    <span className="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-1">arrow_forward</span>
-                  </button>
+                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </Button>
                 </Link>
                 <Link href="/login">
-                  <button className="px-7 py-3.5 rounded-xl bg-transparent border border-[#8FAAB0]/40 text-[#E7F0F0] font-label text-label-lg hover:border-[#E5AE6C]/60 hover:bg-[#E5AE6C]/5 transition-colors cursor-pointer">
+                  <Button variant="secondary" size="lg" className="px-7 py-3.5">
                     Demo Sign-In
-                  </button>
+                  </Button>
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#2A3C3F] bg-[#101718]/80 backdrop-blur-sm p-5 shadow-lg">
-                <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#2A3C3F]">
-                  <span className="font-code text-code-sm text-[#8FAAB0]">submission.cpp</span>
-                  <span className="px-2.5 py-1 rounded-full font-code text-[11px] font-semibold bg-[#D9775F]/15 text-[#D9775F] border border-[#D9775F]/30">WA on test 7</span>
+              <div className="rounded-2xl border border-[#1E293B] bg-[#111827]/90 backdrop-blur-sm p-5 shadow-lg">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#1E293B]">
+                  <span className="font-code text-code-sm text-[#94A3B8]">submission.cpp</span>
+                  <span className="px-2.5 py-1 rounded-full font-code text-[11px] font-semibold bg-[#CA2129]/15 text-[#EF4444] border border-[#CA2129]/30">WA on test 7</span>
                 </div>
 
                 <div className="space-y-3 font-code text-[12px]">
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#D9775F]/20 text-[#D9775F]">1</span>
-                    <span className="text-[#8FAAB0] line-through decoration-[#D9775F]/60">Wrong Answer on test 7</span>
+                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#CA2129]/20 text-[#EF4444]">1</span>
+                    <span className="text-[#94A3B8] line-through decoration-[#EF4444]/60">Wrong Answer on test 7</span>
                   </div>
-                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#2A3C3F] ml-3">
-                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#E5AE6C]/20 text-[#E5AE6C]">2</span>
-                    <span className="text-[#E7F0F0]">Hint: check integer overflow</span>
+                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#1E293B] ml-3">
+                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#F9B916]/20 text-[#FACC15]">2</span>
+                    <span className="text-[#F8FAFC]">Hint: check integer overflow</span>
                   </div>
-                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#2A3C3F] ml-3">
-                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#3FA093]/20 text-[#3FA093]">3</span>
-                    <span className="text-[#E7F0F0]">Fix: use 64-bit arithmetic</span>
+                  <div className="flex items-center gap-3 pl-3 border-l border-dashed border-[#1E293B] ml-3">
+                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#1F8ACB]/20 text-[#3898EC]">3</span>
+                    <span className="text-[#F8FAFC]">Fix: use 64-bit arithmetic</span>
                   </div>
                   <div className="flex items-center gap-3 mt-1">
-                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-[#3FA093]/20 text-[#3FA093]">
+                    <span className="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold bg-emerald-500/20 text-emerald-400">
                       <span className="material-symbols-outlined text-[14px]">check</span>
                     </span>
-                    <span className="text-[#3FA093] font-semibold">Accepted</span>
-                    <span className="ml-auto font-label text-[11px] text-[#8FAAB0]">solved by you ✦</span>
+                    <span className="text-emerald-400 font-semibold">Accepted</span>
+                    <span className="ml-auto font-label text-[11px] text-[#94A3B8]">solved by you ✦</span>
                   </div>
                 </div>
               </div>

@@ -4,30 +4,25 @@ import { useAuth } from '../context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-export function RouteGuard({ allowedRoles = [], children, skipCodeforcesCheck = false }) {
+export function RouteGuard({ allowedRoles = [], children }) {
   const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading) {
       if (!user) {
-        router.push('/login');
+        router.replace('/login');
         return;
       }
       if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-        if (user.role === 'LEARNER') router.push('/dashboard');
-        else if (user.role === 'MENTOR') router.push('/mentor-requests');
-        else if (user.role === 'ADMIN') router.push('/admin');
-        else router.push('/');
-        return;
-      }
-      // Redirect to link-handle if Codeforces handle not linked (except for certain pages)
-      if (!skipCodeforcesCheck && !user.cfHandle && !user.cfVerified) {
-        router.push('/link-handle');
+        if (user.role === 'LEARNER') router.replace('/dashboard');
+        else if (user.role === 'MENTOR') router.replace('/mentor-requests');
+        else if (user.role === 'ADMIN') router.replace('/admin');
+        else router.replace('/');
         return;
       }
     }
-  }, [user, loading, allowedRoles, router, skipCodeforcesCheck]);
+  }, [user, loading, allowedRoles, router]);
 
   if (loading) {
     return (

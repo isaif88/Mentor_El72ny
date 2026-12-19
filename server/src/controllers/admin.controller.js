@@ -205,3 +205,21 @@ export async function getRecording(req, res, next) {
     return next(err);
   }
 }
+
+export async function listLearners(_req, res, next) {
+  try {
+    const result = await adminService.listLearners();
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function listAssessmentResults(_req, res, next) {
+  try {
+    const result = await adminService.listAssessmentResults();
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}

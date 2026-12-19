@@ -6,6 +6,9 @@ import { startVerifySchema } from '../validators/codeforces.validator.js';
 
 const router = Router();
 
+router.get('/contests', requireAuth, codeforcesController.listContests);
+router.get('/problems', requireAuth, codeforcesController.listProblems);
+
 router.use(requireAuth, requireRole('LEARNER', 'MENTOR'));
 
 router.post(

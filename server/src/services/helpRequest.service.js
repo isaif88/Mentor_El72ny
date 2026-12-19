@@ -92,9 +92,7 @@ export async function createHelpRequest(learnerId, data) {
     if (err instanceof AppError) {
       throw err;
     }
-    throw new AppError(503, 'CF_UNAVAILABLE', 'Failed to fetch problem from Codeforces', {
-      cause: err.message,
-    });
+    throw new AppError(503, 'CF_UNAVAILABLE', 'Failed to fetch problem from Codeforces');
   }
 
   const created = await prisma.helpRequest.create({

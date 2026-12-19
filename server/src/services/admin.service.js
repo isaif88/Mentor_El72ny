@@ -345,3 +345,60 @@ export async function getRecordingForAdmin(adminId, recordingId) {
 
   return { meta, buffer };
 }
+
+export async function listLearners() {
+  const rows = await prisma.learnerProfile.findMany({
+    include: {
+      user: { select: { id: true, name: true, email: true, isSuspended: true, createdAt: true } },
+    },
+    orderBy: { user: { createdAt: 'desc' } },
+  });
+
+  return {
+    items: rows.map((lp) => ({
+      id: lp.user.id,
+      name: lp.user.name,
+      email: lp.user.email,
+      status: lp.user.isSuspended ? 'SUSPENDED' : 'ACTIVE',
+      cfHandle: lp.cfHandle,
+      cfVerified: lp.cfVerified,
+      cfRating: lp.cfRating ?? null,
+    })),
+  };
+}
+
+export async function listAssessmentResults() {
+  const attempts = await prisma.assessmentAttempt.findMany({
+    include: {
+      user: { select: { id: true, name: true, email: true } },
+      assessment: { select: { id: true, title: true, passingScore: true } },
+    },
+    orderBy: { startedAt: 'desc' },
+    take: 50,
+  });
+
+  return {
+    items: attempts.map((a) => {
+      const result =
+        a.status === 'IN_PROGRESS'
+          ? 'IN_PROGRESS'
+          : a.passed === true
+          ? 'PASSED'
+          : a.passed === false
+          ? 'FAILED'
+          : a.status;
+
+      return {
+        id: a.id,
+        learnerName: a.user.name,
+        learnerEmail: a.user.email,
+        assessmentTitle: a.assessment.title,
+        score: a.score,
+        passed: a.passed,
+        status: a.status,
+        result,
+        submittedAt: a.submittedAt,
+      };
+    }),
+  };
+}

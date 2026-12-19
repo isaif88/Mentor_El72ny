@@ -27,14 +27,12 @@ export async function syncLearnerTopicScores(userId) {
 
   let submissions;
   try {
-    submissions = await getUserSubmissions(profile.cfHandle, 1000, { fresh: true });
+    submissions = await getUserSubmissions(profile.cfHandle, 10000, { fresh: true });
   } catch (err) {
     if (err instanceof AppError) {
       throw err;
     }
-    throw new AppError(503, 'CF_UNAVAILABLE', 'Failed to fetch submissions from Codeforces', {
-      cause: err.message,
-    });
+    throw new AppError(503, 'CF_UNAVAILABLE', 'Failed to fetch submissions from Codeforces');
   }
 
   const topics = await prisma.topic.findMany({

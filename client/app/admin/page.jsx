@@ -124,16 +124,6 @@ export default function AdminPage() {
     );
   }
 
-  if (error) {
-    return (
-      <RouteGuard allowedRoles={['ADMIN']}>
-        <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
-          <ErrorMessage error={error} />
-        </div>
-      </RouteGuard>
-    );
-  }
-
   return (
     <RouteGuard allowedRoles={['ADMIN']}>
       <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
@@ -145,6 +135,12 @@ export default function AdminPage() {
             Manage mentors, learners, and platform settings
           </p>
         </div>
+
+        {error && (
+          <div className="mb-6">
+            <ErrorMessage error={error} onDismiss={() => setError(null)} />
+          </div>
+        )}
 
         <Card className="mb-8">
           <CardHeader>
@@ -352,32 +348,54 @@ export default function AdminPage() {
                 </p>
               ) : (
                 <div className="space-y-4">
-                  {assessments.map((assessment) => (
-                    <div key={assessment.id} className="p-4 bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant dark:border-dark-outline-variant">
-                      <div className="flex items-center justify-between mb-2">
-                        <div>
-                          <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                            {assessment.learnerName}
-                          </p>
-                          <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                            Submitted: {new Date(assessment.submittedAt).toLocaleDateString()}
-                          </p>
+                  {assessments.map((assessment) => {
+                    const resultLabel =
+                      assessment.result ||
+                      (assessment.status === 'IN_PROGRESS'
+                        ? 'IN_PROGRESS'
+                        : assessment.passed === true
+                        ? 'PASSED'
+                        : assessment.passed === false
+                        ? 'FAILED'
+                        : assessment.status || 'PENDING');
+
+                    const badgeStyle =
+                      resultLabel === 'PASSED'
+                        ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
+                        : resultLabel === 'IN_PROGRESS'
+                        ? 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container'
+                        : 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container';
+
+                    return (
+                      <div key={assessment.id} className="p-4 bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant dark:border-dark-outline-variant">
+                        <div className="flex items-center justify-between mb-2">
+                          <div>
+                            <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                              {assessment.learnerName}
+                            </p>
+                            {assessment.assessmentTitle && (
+                              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                                {assessment.assessmentTitle}
+                              </p>
+                            )}
+                            <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                              {assessment.submittedAt
+                                ? `Submitted: ${new Date(assessment.submittedAt).toLocaleDateString()}`
+                                : 'In progress (not submitted)'}
+                            </p>
+                          </div>
+                          <span className={`px-2 py-1 rounded-sm font-label text-label-sm ${badgeStyle}`}>
+                            {resultLabel}
+                          </span>
                         </div>
-                        <span className={`px-2 py-1 rounded-sm font-label text-label-sm ${
-                          assessment.result === 'PASSED'
-                            ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
-                            : 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
-                        }`}>
-                          {assessment.result}
-                        </span>
+                        <div className="flex items-center gap-4 text-sm">
+                          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            Score: {assessment.score !== null && assessment.score !== undefined ? `${assessment.score}%` : 'Pending'}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-4 text-sm">
-                        <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          Score: {assessment.score}%
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </CardContent>

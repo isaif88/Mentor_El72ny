@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-const COLORS = ['#0F766E', '#3FA093', '#8FBCAD', '#E5AE6C', '#D9775F', '#8FAAB0'];
+const COLORS = ['#1F8ACB', '#F9B916', '#CA2129', '#3898EC', '#10B981', '#64748B'];
 
 export function InteractivePieChart({ topicData = [], verdictData = [] }) {
   const [mode, setMode] = useState('topics');
@@ -203,7 +203,7 @@ export function WeeklyActivityChart({ cfRating = null, weeklyData = [], streak =
   const numericRating = Number(cfRating) || 0;
   const nextRankTarget = numericRating < 1200 ? 1200 : numericRating < 1400 ? 1400 : 1600;
   const nextRankName = numericRating < 1200 ? 'Pupil' : numericRating < 1400 ? 'Specialist' : 'Expert';
-  const prevRankFloor = numericRating < 1200 ? 800 : numericRating < 1400 ? 1200 : 1400;
+  const prevRankFloor = numericRating < 1200 ? 0 : numericRating < 1400 ? 1200 : 1400;
   const rankProgress = numericRating > 0
     ? Math.min(100, Math.max(8, Math.round(((numericRating - prevRankFloor) / (nextRankTarget - prevRankFloor)) * 100)))
     : 0;
@@ -240,12 +240,12 @@ export function WeeklyActivityChart({ cfRating = null, weeklyData = [], streak =
               <div className="w-full max-w-[34px] flex-1 flex flex-col justify-end gap-0.5 bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-lg p-1">
                 <div
                   className="w-full rounded-t transition-all"
-                  style={{ height: `${upsolvedHeight}%`, backgroundColor: '#E5AE6C' }}
+                  style={{ height: `${upsolvedHeight}%`, backgroundColor: '#F9B916' }}
                   title={`Upsolved: ${d.upsolved || 0}`}
                 />
                 <div
                   className="w-full rounded-b transition-all"
-                  style={{ height: `${solvedHeight}%`, backgroundColor: '#0F766E' }}
+                  style={{ height: `${solvedHeight}%`, backgroundColor: '#1F8ACB' }}
                   title={`Solved: ${d.solved || 0}`}
                 />
               </div>
@@ -266,11 +266,11 @@ export function WeeklyActivityChart({ cfRating = null, weeklyData = [], streak =
         <div className="flex items-center justify-between text-body-sm">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: '#0F766E' }} />
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: '#1F8ACB' }} />
               Solved
             </span>
             <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: '#E5AE6C' }} />
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: '#F9B916' }} />
               Upsolved
             </span>
           </div>

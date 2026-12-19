@@ -46,6 +46,8 @@ router.put(
 );
 
 router.get('/dashboard', adminController.getDashboard);
+router.get('/learners', adminController.listLearners);
+router.get('/assessments', adminController.listAssessmentResults);
 router.get('/users', validate({ query: listUsersQuerySchema }), adminController.listUsers);
 router.patch(
   '/users/:id/status',

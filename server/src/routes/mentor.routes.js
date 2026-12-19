@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import * as mentorController from '../controllers/mentor.controller.js';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { requireApprovedMentor, requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import {
   updateAvailabilitySchema,
@@ -18,21 +18,21 @@ router.get('/me', requireAuth, requireRole('MENTOR'), mentorController.getMyProf
 router.put(
   '/me/topics',
   requireAuth,
-  requireRole('MENTOR'),
+  requireApprovedMentor,
   validate({ body: updateMentorTopicsSchema }),
   mentorController.updateMyTopics
 );
 router.patch(
   '/me/availability',
   requireAuth,
-  requireRole('MENTOR'),
+  requireApprovedMentor,
   validate({ body: updateAvailabilitySchema }),
   mentorController.updateMyAvailability
 );
 router.get(
   '/inbox',
   requireAuth,
-  requireRole('MENTOR'),
+  requireApprovedMentor,
   validate({ query: inboxQuerySchema }),
   mentorController.getMyInbox
 );

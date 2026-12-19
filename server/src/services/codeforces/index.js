@@ -185,6 +185,32 @@ export async function getProblemset() {
     }));
 }
 
+export async function getContestList() {
+  if (useFixtures()) {
+    return [];
+  }
+
+  return cached('contest:list', PROBLEM_CACHE_TTL_MS, async () => {
+    const contests = await fetchCf('/contest.list?gym=false');
+    if (!Array.isArray(contests)) return [];
+
+    return contests.slice(0, 60).map((c) => {
+      const phase = c.phase === 'BEFORE' ? 'upcoming' : c.phase === 'CODING' ? 'live' : 'finished';
+      const hours = Math.floor((c.durationSeconds || 0) / 3600);
+      const mins = Math.floor(((c.durationSeconds || 0) % 3600) / 60);
+      return {
+        id: c.id,
+        name: c.name,
+        phase: c.phase,
+        status: phase,
+        duration: mins > 0 ? `${hours}h ${mins}m` : `${hours}h`,
+        startTime: c.startTimeSeconds ? new Date(c.startTimeSeconds * 1000).toISOString() : null,
+        url: `https://codeforces.com/contest/${c.id}`,
+      };
+    });
+  });
+}
+
 export async function getProblem(contestId, index) {
   const numericContestId = Number(contestId);
   const normalizedIndex = String(index).trim().toUpperCase();

@@ -8,7 +8,7 @@ export const createHelpRequestSchema = z.object({
   verdict: z.string().trim().max(100).optional(),
   submissionId: z.union([z.string(), z.number()]).optional(),
   note: z.string().trim().max(2000).optional(),
-});
+}).strict();
 
 export const listHelpRequestsQuerySchema = z.object({
   scope: z.enum(['available', 'mine']).optional(),
@@ -28,17 +28,17 @@ export const hintParamsSchema = z.object({
 
 export const upsertHintSchema = z.object({
   finalText: z.string().trim().min(1, 'Hint text is required').max(10000),
-});
+}).strict();
 
 export const hintFeedbackSchema = z.object({
   feedback: z.enum(['HELPED', 'STILL_STUCK']),
-});
+}).strict();
 
 export const closeHelpRequestSchema = z.object({
   solved: z.boolean(),
-});
+}).strict();
 
 export const rateHelpRequestSchema = z.object({
   stars: z.coerce.number().int().min(1).max(5),
   comment: z.string().trim().max(1000).optional(),
-});
+}).strict();

@@ -15,9 +15,14 @@ export function AuthProvider({ children }) {
       try {
         const storedToken = localStorage.getItem('token');
         const storedUser = localStorage.getItem('user');
-        if (storedToken && storedUser) {
+        if (storedToken) {
           setToken(storedToken);
-          setUser(JSON.parse(storedUser));
+          if (storedUser) {
+            const parsedUser = JSON.parse(storedUser);
+            if (parsedUser?.id && parsedUser?.role) {
+              setUser(parsedUser);
+            }
+          }
 
           // Fetch fresh data from /auth/me to get profile data
           try {
@@ -29,8 +34,18 @@ export function AuthProvider({ children }) {
             localStorage.setItem('user', JSON.stringify(mergedUser));
             setUser(mergedUser);
           } catch (e) {
-            // If /auth/me fails, keep using stored user
-            console.error('Failed to fetch /auth/me:', e);
+            // If token is invalid or user no longer exists, clear stale session cleanly
+            if (
+              e?.code === 'UNAUTHENTICATED' ||
+              e?.code === 'NOT_FOUND' ||
+              !storedUser ||
+              !JSON.parse(storedUser)?.role
+            ) {
+              localStorage.removeItem('token');
+              localStorage.removeItem('user');
+              setToken(null);
+              setUser(null);
+            }
           }
         }
       } catch (e) {
@@ -40,6 +55,46 @@ export function AuthProvider({ children }) {
     };
 
     initAuth();
+
+    const syncSession = () => {
+      const currentToken = localStorage.getItem('token');
+      if (!currentToken) {
+        localStorage.removeItem('user');
+        setToken(null);
+        setUser(null);
+      }
+    };
+
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        const currentToken = localStorage.getItem('token');
+        if (!currentToken) {
+          localStorage.removeItem('user');
+          setToken(null);
+          setUser(null);
+        } else {
+          api.get('/auth/me').catch(() => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setToken(null);
+            setUser(null);
+          });
+        }
+      }
+    };
+
+    const handleStorage = (event) => {
+      if (event.key === 'token' && !event.newValue) {
+        syncSession();
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   // TODO: Replace localStorage with httpOnly cookie for token storage (pending implementation)
@@ -47,10 +102,10 @@ export function AuthProvider({ children }) {
   const login = (userData, tokenData) => {
     try {
       localStorage.setItem('token', tokenData);
-      // Merge profile data into user object for easier access
+      const baseUser = userData?.user ?? userData ?? {};
       const mergedUser = {
-        ...userData.user,
-        ...(userData.profile || {}),
+        ...baseUser,
+        ...(userData?.profile || {}),
       };
       localStorage.setItem('user', JSON.stringify(mergedUser));
       setToken(tokenData);
@@ -61,6 +116,9 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     try {
+      if (localStorage.getItem('token')) {
+        api.post('/auth/logout').catch(() => {});
+      }
       localStorage.removeItem('token');
       localStorage.removeItem('user');
     } catch (e) {

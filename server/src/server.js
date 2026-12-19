@@ -3,6 +3,9 @@ import http from 'http';
 import app from './app.js';
 import { prisma } from './utils/prisma.js';
 import { initSocket } from './sockets/index.js';
+import { assertJwtSecret } from './utils/jwt.js';
+
+assertJwtSecret();
 
 const port = Number(process.env.PORT) || 4000;
 const server = http.createServer(app);

@@ -59,7 +59,16 @@ async function main() {
     throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in environment variables');
   }
 
-  const passwordHash = await bcrypt.hash(adminPassword, 10);
+  if (
+    process.env.NODE_ENV === 'production' &&
+    (adminPassword === 'change-me-admin-password' || adminPassword.length < 12)
+  ) {
+    throw new Error(
+      'In production, ADMIN_PASSWORD must be at least 12 characters and not the default placeholder'
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(adminPassword, 12);
 
   await prisma.user.upsert({
     where: { email: adminEmail },
@@ -68,12 +77,14 @@ async function main() {
       passwordHash,
       role: 'ADMIN',
       isSuspended: false,
+      emailVerified: true,
     },
     create: {
       email: adminEmail,
       name: adminName,
       passwordHash,
       role: 'ADMIN',
+      emailVerified: true,
     },
   });
 
@@ -121,8 +132,76 @@ async function main() {
     });
   }
 
+  const existingAssessment = await prisma.assessment.findFirst({
+    where: { title: 'BATU ICPC Mentor Qualification Exam' },
+    select: { id: true },
+  });
+
+  if (!existingAssessment) {
+    await prisma.assessment.create({
+      data: {
+        title: 'BATU ICPC Mentor Qualification Exam',
+        description:
+          'Covers algorithms, data structures, complexity analysis, and spoiler-free mentoring scenarios.',
+        timeLimitMinutes: 30,
+        passingScore: 60,
+        proctoringPolicy: 'REQUIRED',
+        isActive: true,
+        questions: {
+          create: [
+            {
+              category: 'Algorithms',
+              prompt: 'What is the time complexity of binary search on a sorted array of size n?',
+              options: ['O(n)', 'O(log n)', 'O(n log n)', 'O(1)'],
+              correctAnswer: 'O(log n)',
+              points: 20,
+              isObjective: true,
+            },
+            {
+              category: 'Data Structures',
+              prompt: 'Which data structure supports both union and find operations in near-constant amortized time O(alpha(n))?',
+              options: ['Segment Tree', 'Disjoint Set Union (DSU)', 'Min-Heap', 'Trie'],
+              correctAnswer: 'Disjoint Set Union (DSU)',
+              points: 20,
+              isObjective: true,
+            },
+            {
+              category: 'Code Review',
+              prompt: 'A learner multiplies two 10^9 integers inside a 32-bit int variable in C++ and gets Wrong Answer. What is the root cause?',
+              options: ['Array out of bounds', 'Signed 32-bit integer overflow', 'Infinite recursion', 'Floating-point precision loss'],
+              correctAnswer: 'Signed 32-bit integer overflow',
+              points: 20,
+              isObjective: true,
+            },
+            {
+              category: 'Graphs',
+              prompt: 'Which algorithm finds shortest paths from a single source in a graph with non-negative edge weights in O((V + E) log V)?',
+              options: ['BFS', 'Dijkstra with priority queue', 'Floyd-Warshall', 'Kruskal'],
+              correctAnswer: 'Dijkstra with priority queue',
+              points: 20,
+              isObjective: true,
+            },
+            {
+              category: 'Mentorship',
+              prompt: 'In the MentorLoop Hint Ladder, what should a Level 1 (Nudge) hint provide?',
+              options: [
+                'The complete accepted C++ code',
+                'A gentle question or observation about where to look without spoilers',
+                'The full step-by-step DP transition formula',
+                'A link to the official editorial',
+              ],
+              correctAnswer: 'A gentle question or observation about where to look without spoilers',
+              points: 20,
+              isObjective: true,
+            },
+          ],
+        },
+      },
+    });
+  }
+
   console.log(
-    `Seeded ADMIN (${adminEmail}), ${CODEFORCES_TOPICS.length} topics, ${prereqRows.length} prerequisites, ${resourceRows.length} resources, and default contestMode setting.`
+    `Seeded ADMIN (${adminEmail}), ${CODEFORCES_TOPICS.length} topics, ${prereqRows.length} prerequisites, ${resourceRows.length} resources, default contestMode setting, and mentor assessment.`
   );
 }
 

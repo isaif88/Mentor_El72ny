@@ -25,7 +25,7 @@ export default function DashboardSidebar() {
 
   const handleLogout = () => {
     logout();
-    router.push('/login');
+    router.replace('/login');
   };
 
   const sidebarItems =

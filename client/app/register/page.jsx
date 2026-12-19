@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { api, ApiError } from '../../lib/api';
@@ -9,18 +9,34 @@ import { Input } from '../../components/Input.jsx';
 import { Button } from '../../components/Button.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
+import { GoogleSignInButton } from '../../components/GoogleSignInButton.jsx';
+import { EmailVerificationCard } from '../../components/EmailVerificationCard.jsx';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { user, loading: authLoading, login } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
     role: 'LEARNER',
   });
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      if (user.role === 'LEARNER') router.replace('/dashboard');
+      else if (user.role === 'MENTOR') router.replace('/mentor-requests');
+      else if (user.role === 'ADMIN') router.replace('/admin');
+      else router.replace('/');
+    }
+  }, [authLoading, user, router]);
+
+  if (!authLoading && user) {
+    return null;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,10 +45,14 @@ export default function RegisterPage() {
 
     try {
       const response = await api.post('/auth/register', formData);
+      if (response?.requiresVerification) {
+        setPendingVerificationEmail(response.email || formData.email);
+        return;
+      }
       login(response.user, response.token);
 
       // All users go to link-handle first to connect Codeforces
-      router.push('/link-handle');
+      router.replace('/link-handle');
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err);
@@ -47,7 +67,18 @@ export default function RegisterPage() {
   return (
     <div className="flex-1 max-w-md w-full mx-auto px-gutter-lg py-section flex flex-col justify-center gap-gutter-lg">
       <div className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
-        <div className="flex flex-col gap-gutter-xs">
+        {pendingVerificationEmail ? (
+          <EmailVerificationCard
+            email={pendingVerificationEmail}
+            onVerified={(response) => {
+              login(response, response.token);
+              router.replace('/link-handle');
+            }}
+            onBack={() => setPendingVerificationEmail(null)}
+          />
+        ) : (
+          <>
+            <div className="flex flex-col gap-gutter-xs">
           <span className="font-label text-label-md text-light-primary dark:text-dark-primary">
             BATU ICPC · Join the Community
           </span>
@@ -79,13 +110,13 @@ export default function RegisterPage() {
           />
 
           <Input
-            label="Password (min 8 characters)"
+            label="Password (min 10 characters)"
             type="password"
-            placeholder="••••••••"
+            placeholder="••••••••••"
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             required
-            minLength={8}
+            minLength={10}
             showPasswordToggle
           />
 
@@ -127,6 +158,22 @@ export default function RegisterPage() {
             {loading ? <Spinner size="sm" /> : 'Create Account'}
           </Button>
         </form>
+
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-light-outline-variant dark:border-dark-outline-variant" />
+          <span className="mx-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            OR
+          </span>
+          <div className="flex-grow border-t border-light-outline-variant dark:border-dark-outline-variant" />
+        </div>
+
+        <GoogleSignInButton
+          role={formData.role}
+          onError={setError}
+          onVerificationRequired={(email) => setPendingVerificationEmail(email)}
+        />
+          </>
+        )}
       </div>
 
       <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">

@@ -6,4 +6,4 @@ export const startVerifySchema = z.object({
     .trim()
     .min(1, 'Codeforces handle is required')
     .max(40, 'Codeforces handle is too long'),
-});
+}).strict();

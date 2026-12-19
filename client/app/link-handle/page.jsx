@@ -81,11 +81,11 @@ export default function LinkHandlePage() {
 
         // Redirect based on role after verification
         if (user.role === 'LEARNER') {
-          router.push('/learner-profile');
+          router.replace('/learner-profile');
         } else if (user.role === 'MENTOR') {
-          router.push('/mentor-requests');
+          router.replace('/mentor-requests');
         } else if (user.role === 'ADMIN') {
-          router.push('/admin');
+          router.replace('/admin');
         }
       }
     } catch (err) {

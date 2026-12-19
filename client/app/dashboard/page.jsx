@@ -13,6 +13,9 @@ export default function DashboardPage() {
   const { user } = useAuth();
 
   const [skillProfile, setSkillProfile] = useState([]);
+  const [totalSolved, setTotalSolved] = useState(0);
+  const [verdictData, setVerdictData] = useState([]);
+  const [weeklyData, setWeeklyData] = useState([]);
   const [learningPath, setLearningPath] = useState([]);
   const [resources, setResources] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
@@ -29,10 +32,13 @@ export default function DashboardPage() {
         // Fetch skill profile
         const skillRes = await api.get('/learners/me/skill-profile');
         setSkillProfile(skillRes.topics || []);
+        setTotalSolved(skillRes.totalSolved || 0);
+        setVerdictData(skillRes.verdictData || []);
+        setWeeklyData(skillRes.weeklyData || []);
 
         // Fetch learning path
         const pathRes = await api.get('/learners/me/learning-path');
-        setLearningPath(pathRes.path || []);
+        setLearningPath(pathRes.items || pathRes.path || []);
 
         // Fetch resources
         const resourcesRes = await api.get('/resources');
@@ -75,8 +81,11 @@ export default function DashboardPage() {
       // Refresh dashboard data
       const skillRes = await api.get('/learners/me/skill-profile');
       setSkillProfile(skillRes.topics || []);
+      setTotalSolved(skillRes.totalSolved || 0);
+      setVerdictData(skillRes.verdictData || []);
+      setWeeklyData(skillRes.weeklyData || []);
       const pathRes = await api.get('/learners/me/learning-path');
-      setLearningPath(pathRes.path || []);
+      setLearningPath(pathRes.items || pathRes.path || []);
     } catch (err) {
       console.error('Failed to sync Codeforces data:', err);
     } finally {
@@ -84,14 +93,20 @@ export default function DashboardPage() {
     }
   };
 
-  const toggleUpsolveStatus = (id) => {
+  const toggleUpsolveStatus = async (id) => {
+    const target = upsolveList.find((item) => item.id === id);
+    if (!target) return;
+    const nextStatus = target.status === 'SOLVED' ? 'TODO' : 'SOLVED';
     setUpsolveList((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: item.status === 'SOLVED' ? 'TODO' : 'SOLVED' }
-          : item
-      )
+      prev.map((item) => (item.id === id ? { ...item, status: nextStatus } : item))
     );
+    try {
+      await api.patch(`/upsolve/${id}`, { status: nextStatus });
+    } catch (err) {
+      setUpsolveList((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: target.status } : item))
+      );
+    }
   };
 
   const solvedUpsolveCount = upsolveList.filter((u) => u.status === 'SOLVED').length;
@@ -102,43 +117,43 @@ export default function DashboardPage() {
       label: 'Codeforces Rating',
       value: user?.cfRating || 'N/A',
       icon: 'emoji_events',
-      change: 'Not tracked',
-      accent: 'text-[#0F766E] dark:text-[#3FA093] bg-[#0F766E]/10',
+      change: 'Synced',
+      accent: 'text-[#1F8ACB] dark:text-[#3898EC] bg-[#1F8ACB]/12',
     },
     {
-      label: 'Topics Analyzed',
-      value: String(skillProfile.length),
+      label: 'Problems Solved',
+      value: String(totalSolved),
       icon: 'check_circle',
-      change: `${skillProfile.filter(t => t.score >= 75).length} strong`,
-      accent: 'text-[#3FA093] dark:text-[#8FBCAD] bg-[#3FA093]/10',
+      change: `${skillProfile.filter(t => t.score >= 75).length} strong topics`,
+      accent: 'text-[#B45309] dark:text-[#FACC15] bg-[#F9B916]/15',
     },
     {
       label: 'Weak Topics',
       value: String(skillProfile.filter(t => t.score < 60).length),
       icon: 'target',
       change: 'Need practice',
-      accent: 'text-[#0F766E] dark:text-[#8FAAB0] bg-[#0F766E]/10',
+      accent: 'text-[#CA2129] dark:text-[#EF4444] bg-[#CA2129]/12',
     },
     {
       label: 'Active Requests',
       value: String(recentActivity.filter(r => r.status === 'OPEN' || r.status === 'ASSIGNED').length),
       icon: 'question_answer',
       change: `${recentActivity.filter(r => r.status === 'ANSWERED').length} answered`,
-      accent: 'text-[#E5AE6C] dark:text-[#E5AE6C] bg-[#E5AE6C]/10',
+      accent: 'text-[#1F8ACB] dark:text-[#3898EC] bg-[#1F8ACB]/12',
     },
     {
       label: 'Resources Available',
       value: String(resources.length),
       icon: 'military_tech',
       change: 'Curated content',
-      accent: 'text-[#3FA093] dark:text-[#8FBCAD] bg-[#3FA093]/10',
+      accent: 'text-[#B45309] dark:text-[#FACC15] bg-[#F9B916]/15',
     },
     {
       label: 'Upsolve Rate',
       value: `${upsolveRate}%`,
       icon: 'trending_up',
       change: `${solvedUpsolveCount}/${upsolveList.length} cleared`,
-      accent: 'text-[#8FAAB0] dark:text-[#8FAAB0] bg-[#8FAAB0]/10',
+      accent: 'text-[#CA2129] dark:text-[#EF4444] bg-[#CA2129]/12',
     },
   ];
 
@@ -146,6 +161,14 @@ export default function DashboardPage() {
     WEAK: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container',
     MEDIUM: 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container',
     STRONG: 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container',
+    INSUFFICIENT_DATA: 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant',
+  };
+
+  const strengthBars = {
+    WEAK: 'bg-rose-500',
+    MEDIUM: 'bg-amber-500',
+    STRONG: 'bg-emerald-500',
+    INSUFFICIENT_DATA: 'bg-slate-400',
   };
 
   const activityBadgeColors = {
@@ -167,7 +190,7 @@ export default function DashboardPage() {
 
   return (
     <RouteGuard allowedRoles={['LEARNER']} skipCodeforcesCheck>
-      <div id="overview" className="max-w-screen-2xl mx-auto p-6 lg:p-8 space-y-8">
+      <div id="overview" className="max-w-screen-2xl mx-auto p-6 lg:p-8 space-y-6 animate-fade-up">
         {/* Unlinked Handle Callout - TOP */}
         {!user?.cfHandle && (
           <div className="p-4 rounded-2xl bg-light-warning-container dark:bg-dark-warning-container border border-[#E5AE6C]/40 flex flex-wrap items-center justify-between gap-4">
@@ -191,7 +214,7 @@ export default function DashboardPage() {
         )}
 
         {/* Header Banner */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant card-interactive">
           <div className="flex items-center gap-4 min-w-0">
             <div className="w-14 h-14 rounded-2xl overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-xl shrink-0">
               {user?.avatar ? (
@@ -240,11 +263,12 @@ export default function DashboardPage() {
         </div>
 
         {/* Quick Stats KPI Grid */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {stats.length > 0 ? stats.map((stat) => (
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 auto-rows-fr">
+          {stats.length > 0 ? stats.map((stat, idx) => (
             <div
               key={stat.label}
-              className="p-5 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors flex flex-col gap-3"
+              style={{ animationDelay: `${idx * 45}ms` }}
+              className="h-full min-h-[124px] p-5 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary card-interactive animate-fade-up flex flex-col justify-between gap-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -276,25 +300,29 @@ export default function DashboardPage() {
         </section>
 
         {/* Analytics & Pie Chart Section */}
-        <section id="analytics" className="scroll-mt-20 grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <InteractivePieChart
-            topicData={skillProfile}
-            verdictData={[]}
-          />
-          <WeeklyActivityChart
-            cfRating={user?.cfRating}
-            weeklyData={[]}
-            streak={0}
-          />
+        <section id="analytics" className="scroll-mt-20 grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+          <div className="h-full card-interactive rounded-2xl">
+            <InteractivePieChart
+              topicData={skillProfile}
+              verdictData={verdictData}
+            />
+          </div>
+          <div className="h-full card-interactive rounded-2xl">
+            <WeeklyActivityChart
+              cfRating={user?.cfRating}
+              weeklyData={weeklyData}
+              streak={0}
+            />
+          </div>
         </section>
 
         {/* Skill Profile + Learning Path */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           <div
             id="skills"
-            className="scroll-mt-20 p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant"
+            className="scroll-mt-20 h-full flex flex-col p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant card-interactive"
           >
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center justify-between mb-5 shrink-0">
               <div>
                 <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
                   Skill Profile
@@ -310,7 +338,7 @@ export default function DashboardPage() {
                 Practice Weak Topics →
               </Link>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-4 flex-1 max-h-[380px] overflow-y-auto pr-1">
               {skillProfile.length > 0 ? skillProfile.map((topic) => (
                 <div key={topic.name} className="flex items-center justify-between gap-4">
                   <div className="flex-1 min-w-0">
@@ -324,17 +352,17 @@ export default function DashboardPage() {
                     </div>
                     <div className="w-full h-2.5 bg-light-surface-container dark:bg-dark-surface-container rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${topic.bar} transition-all duration-300`}
-                        style={{ width: `${topic.score}%` }}
+                        className={`h-full rounded-full ${strengthBars[topic.strength] || 'bg-light-primary dark:bg-dark-primary'} transition-all duration-500`}
+                        style={{ width: topic.score > 0 ? `${topic.score}%` : '6px' }}
                       />
                     </div>
                     <div className="flex items-center gap-4 mt-1.5 font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      <span>Solved: {topic.solved}</span>
-                      <span>Failed: {topic.failed}</span>
+                      <span>Solved: {topic.solvedCount ?? topic.solved ?? 0}</span>
+                      <span>Failed: {topic.failedCount ?? topic.failed ?? 0}</span>
                     </div>
                   </div>
                   <span
-                    className={`px-2.5 py-1 rounded-full font-label text-[11px] shrink-0 ${strengthColors[topic.strength]}`}
+                    className={`px-2.5 py-1 rounded-full font-label text-[11px] shrink-0 ${strengthColors[topic.strength] || strengthColors.INSUFFICIENT_DATA}`}
                   >
                     {topic.strength}
                   </span>
@@ -350,9 +378,9 @@ export default function DashboardPage() {
 
           <div
             id="learning-path"
-            className="scroll-mt-20 p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant"
+            className="scroll-mt-20 h-full flex flex-col p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant card-interactive"
           >
-            <div className="mb-5">
+            <div className="mb-5 shrink-0">
               <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
                 Learning Path
               </h2>
@@ -360,7 +388,7 @@ export default function DashboardPage() {
                 Recommended next milestones ordered by dependency
               </p>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-4 flex-1 max-h-[380px] overflow-y-auto pr-1">
               {learningPath.length > 0 ? learningPath.map((item, index) => (
                 <div key={item.order} className="flex gap-4">
                   <div className="flex flex-col items-center">
@@ -407,12 +435,12 @@ export default function DashboardPage() {
         </section>
 
         {/* Upsolve List + Resources */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           <div
             id="upsolve"
-            className="scroll-mt-20 p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant"
+            className="scroll-mt-20 h-full flex flex-col p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant card-interactive"
           >
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-4 shrink-0">
               <div>
                 <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
                   Upsolve List
@@ -425,9 +453,13 @@ export default function DashboardPage() {
                 {solvedUpsolveCount}/{upsolveList.length} Done
               </span>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 flex-1 max-h-[340px] overflow-y-auto pr-1">
               {upsolveList.length > 0 ? upsolveList.map((item) => {
                 const isSolved = item.status === 'SOLVED';
+                const pContestId = item.problem?.contestId ?? item.contestId;
+                const pIndex = item.problem?.index ?? item.problemIndex;
+                const pName = item.problem?.name ?? item.problemName ?? 'Problem';
+                const pUrl = item.problem?.url ?? `https://codeforces.com/contest/${pContestId}/problem/${pIndex}`;
                 return (
                   <div
                     key={item.id}
@@ -439,16 +471,13 @@ export default function DashboardPage() {
                   >
                     <div className="flex-1 min-w-0">
                       <a
-                        href={item.problem.url}
+                        href={pUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-code text-code-sm text-light-primary dark:text-dark-primary hover:underline block truncate"
                       >
-                        {item.problem.contestId}{item.problem.index} - {item.problem.name}
+                        {pContestId}{pIndex} - {pName}
                       </a>
-                      <p className="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
-                        Rating: {item.problem.rating}
-                      </p>
                     </div>
                     <button
                       type="button"
@@ -474,9 +503,9 @@ export default function DashboardPage() {
 
           <div
             id="resources"
-            className="scroll-mt-20 p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant"
+            className="scroll-mt-20 h-full flex flex-col p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant card-interactive"
           >
-            <div className="mb-4">
+            <div className="mb-4 shrink-0">
               <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
                 Curated Resources
               </h2>
@@ -484,7 +513,7 @@ export default function DashboardPage() {
                 Handpicked articles matching your weak topics
               </p>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 flex-1 max-h-[340px] overflow-y-auto pr-1">
               {resources.length > 0 ? resources.map((resource) => (
                 <a
                   key={resource.id}
@@ -516,7 +545,7 @@ export default function DashboardPage() {
         </section>
 
         {/* Recent Activity */}
-        <section className="p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant">
+        <section className="p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant card-interactive">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
               Recent Hint Requests

@@ -12,7 +12,7 @@ export function errorHandler(err, _req, res, _next) {
         message: err.message,
       },
     };
-    if (err.details !== undefined) {
+    if (err.details !== undefined && err.status < 500) {
       payload.error.details = err.details;
     }
     return res.status(err.status).json(payload);

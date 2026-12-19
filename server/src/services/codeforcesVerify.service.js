@@ -89,7 +89,7 @@ export async function checkVerification(userId, role) {
     if (role === 'LEARNER') {
       await tx.learnerProfile.update({
         where: { userId },
-        data: { cfHandle: info.handle, cfVerified: true },
+        data: { cfHandle: info.handle, cfVerified: true, cfRating: info.rating },
       });
     } else if (role === 'MENTOR') {
       const existingMentor = await tx.mentorProfile.findUnique({

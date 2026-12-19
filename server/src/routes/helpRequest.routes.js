@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import * as helpRequestController from '../controllers/helpRequest.controller.js';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { requireApprovedMentor, requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { blockInContestMode } from '../middleware/contestMode.js';
-import { aiLimiter, helpRequestLimiter } from '../middleware/rateLimit.js';
+import { aiLimiter, aiUserLimiter, helpRequestLimiter } from '../middleware/rateLimit.js';
 import {
   closeHelpRequestSchema,
   createHelpRequestSchema,
@@ -44,7 +44,7 @@ router.get(
 router.post(
   '/:id/claim',
   requireAuth,
-  requireRole('MENTOR'),
+  requireApprovedMentor,
   validate({ params: helpRequestIdParamsSchema }),
   helpRequestController.claimHelpRequest
 );
@@ -52,9 +52,10 @@ router.post(
 router.post(
   '/:id/draft-hints',
   requireAuth,
-  requireRole('MENTOR'),
+  requireApprovedMentor,
   blockInContestMode,
   aiLimiter,
+  aiUserLimiter,
   validate({ params: helpRequestIdParamsSchema }),
   helpRequestController.draftHints
 );
@@ -62,7 +63,7 @@ router.post(
 router.put(
   '/:id/hints/:level',
   requireAuth,
-  requireRole('MENTOR'),
+  requireApprovedMentor,
   validate({ params: hintParamsSchema, body: upsertHintSchema }),
   helpRequestController.upsertHint
 );
@@ -70,7 +71,7 @@ router.put(
 router.post(
   '/:id/hints/:level/send',
   requireAuth,
-  requireRole('MENTOR'),
+  requireApprovedMentor,
   blockInContestMode,
   validate({ params: hintParamsSchema }),
   helpRequestController.sendHint

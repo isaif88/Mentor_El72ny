@@ -87,10 +87,12 @@ model User {
   id           String   @id @default(cuid())
   email        String   @unique
   name         String
-  passwordHash String
-  role         Role
-  isSuspended  Boolean  @default(false)
-  createdAt    DateTime @default(now())
+  passwordHash  String
+  role          Role
+  isSuspended   Boolean  @default(false)
+  emailVerified Boolean  @default(false)
+  tokenVersion  Int      @default(0)
+  createdAt     DateTime @default(now())
 
   learnerProfile         LearnerProfile?
   mentorProfile          MentorProfile?
@@ -103,6 +105,7 @@ model User {
   savedProblems          SavedProblem[]          @relation("LearnerSavedProblems")
   notifications          Notification[]
   passwordResetTokens    PasswordResetToken[]
+  emailVerificationCodes EmailVerificationCode[]
   learnerConversations   Conversation[]          @relation("LearnerConversations")
   mentorConversations    Conversation[]          @relation("MentorConversations")
   conversationParticipants ConversationParticipant[]
@@ -123,6 +126,7 @@ model LearnerProfile {
   level             LearnerLevel        @default(BEGINNER)
   cfHandle          String?
   cfVerified        Boolean             @default(false)
+  cfRating          Int?
 
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   topicScores TopicScore[]
@@ -548,4 +552,18 @@ model AccountStatusHistory {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model EmailVerificationCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

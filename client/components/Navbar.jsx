@@ -45,27 +45,27 @@ export function Navbar() {
     logout();
     setMobileOpen(false);
     setProfileOpen(false);
-    router.push('/login');
+    router.replace('/login');
   };
 
   const navLinkClass = (href, tone = 'primary') => {
     const active = pathname === href;
     const tones = {
       primary: {
-        active: 'text-[#B7791F] dark:text-[#E5AE6C] border-[#E5AE6C] dark:border-[#E5AE6C]',
-        idle: 'hover:text-[#D99F5C] dark:hover:text-[#E5AE6C]',
+        active: 'text-[#1F8ACB] dark:text-[#3898EC] border-[#1F8ACB] dark:border-[#3898EC]',
+        idle: 'hover:text-[#1F8ACB] dark:hover:text-[#3898EC]',
       },
       secondary: {
-        active: 'text-[#B7791F] dark:text-[#E5AE6C] border-[#E5AE6C] dark:border-[#E5AE6C]',
-        idle: 'hover:text-[#B7791F] dark:hover:text-[#E5AE6C]',
+        active: 'text-[#B45309] dark:text-[#FACC15] border-[#F9B916] dark:border-[#FACC15]',
+        idle: 'hover:text-[#B45309] dark:hover:text-[#FACC15]',
       },
       terracotta: {
-        active: 'text-[#C45D45] dark:text-[#D9775F] border-[#D9775F] dark:border-[#D9775F]',
-        idle: 'hover:text-[#C45D45] dark:hover:text-[#D9775F]',
+        active: 'text-[#CA2129] dark:text-[#EF4444] border-[#CA2129] dark:border-[#EF4444]',
+        idle: 'hover:text-[#CA2129] dark:hover:text-[#EF4444]',
       },
       teal: {
-        active: 'text-[#B7791F] dark:text-[#E5AE6C] border-[#E5AE6C] dark:border-[#E5AE6C]',
-        idle: 'hover:text-[#2F8F83] dark:hover:text-[#3FA093]',
+        active: 'text-[#1F8ACB] dark:text-[#3898EC] border-[#1F8ACB] dark:border-[#3898EC]',
+        idle: 'hover:text-[#1F8ACB] dark:hover:text-[#3898EC]',
       },
     };
     const t = tones[tone] || tones.primary;
@@ -114,8 +114,10 @@ export function Navbar() {
       <div className="w-full mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md px-gutter-lg">
         <div className="flex items-center gap-gutter-sm shrink-0">
           <Link href="/" className="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer">
-            <span className="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-title-lg" aria-hidden="true">
-              M
+            <span className="inline-flex items-end gap-0.5 px-1.5 py-1 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant" aria-hidden="true">
+              <span className="w-1.5 h-3.5 rounded-[2px] bg-[#F9B916]" />
+              <span className="w-1.5 h-5 rounded-[2px] bg-[#1F8ACB]" />
+              <span className="w-1.5 h-2.5 rounded-[2px] bg-[#CA2129]" />
             </span>
             <span className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
               Mentor El72ny

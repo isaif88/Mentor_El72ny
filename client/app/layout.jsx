@@ -45,7 +45,7 @@ export default function RootLayout({ children }) {
             <ContestModeProvider>
               <ContestBanner />
               <Navbar />
-              <main className="flex-1 flex flex-col">
+              <main className="flex-1 flex flex-col animate-fi">
                 {children}
               </main>
               <Footer />
