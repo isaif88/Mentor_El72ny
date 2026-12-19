@@ -39,14 +39,90 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function parseFromAddress(fromHeader) {
+  const clean = sanitizeHeader(fromHeader);
+  const match = clean.match(/^(.*)<([^<>]+)>$/);
+  if (match) {
+    return {
+      name: match[1].trim().replace(/^"|"$/g, '') || 'MentorLoop',
+      email: match[2].trim(),
+    };
+  }
+  return { name: 'MentorLoop', email: clean };
+}
+
+async function sendViaBrevo({ from, to, subject, text, html }) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) return null;
+
+  const sender = parseFromAddress(from);
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      'api-key': apiKey,
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: sanitizeHeader(to) }],
+      subject: sanitizeHeader(subject),
+      textContent: text,
+      ...(html ? { htmlContent: html } : {}),
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => '');
+    throw new Error(`Brevo API error (${res.status}): ${errBody.slice(0, 200)}`);
+  }
+  return true;
+}
+
+async function sendViaResend({ from, to, subject, text, html }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: sanitizeHeader(from),
+      to: [sanitizeHeader(to)],
+      subject: sanitizeHeader(subject),
+      text,
+      ...(html ? { html } : {}),
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => '');
+    throw new Error(`Resend API error (${res.status}): ${errBody.slice(0, 200)}`);
+  }
+  return true;
+}
+
 async function sendEmail({ to, subject, text, html }) {
   try {
+    const from = process.env.SMTP_FROM || 'MentorLoop <noreply@mentorloop.local>';
+
+    if (process.env.BREVO_API_KEY) {
+      return await sendViaBrevo({ from, to, subject, text, html });
+    }
+    if (process.env.RESEND_API_KEY) {
+      return await sendViaResend({ from, to, subject, text, html });
+    }
+
     const transporter = getTransporter();
     if (!transporter) {
       return false;
     }
 
-    const from = process.env.SMTP_FROM || 'MentorLoop <noreply@mentorloop.local>';
     await transporter.sendMail({
       from: sanitizeHeader(from),
       to: sanitizeHeader(to),
