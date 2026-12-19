@@ -45,12 +45,22 @@ export function createRateLimiter({ windowMs, max, keyPrefix = 'rl', keyFn }) {
 
 export function createEmailBackoffLimiter({ baseWindowMs = 60000, maxAttempts = 5 } = {}) {
   const attempts = new Map();
+  let nextCleanupAt = Date.now() + baseWindowMs * 4;
 
-  return (req, _res, next) => {
+  return (req, res, next) => {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     if (!email) return next();
 
     const now = Date.now();
+    if (now >= nextCleanupAt) {
+      for (const [k, v] of attempts.entries()) {
+        if (v.blockedUntil <= now && v.lastAttemptAt + baseWindowMs * 16 <= now) {
+          attempts.delete(k);
+        }
+      }
+      nextCleanupAt = now + baseWindowMs * 4;
+    }
+
     const entry = attempts.get(email);
 
     if (entry && entry.blockedUntil > now) {
@@ -66,7 +76,14 @@ export function createEmailBackoffLimiter({ baseWindowMs = 60000, maxAttempts = 
       blockedUntil = now + baseWindowMs * 2 ** exponent;
     }
 
-    attempts.set(email, { count, blockedUntil });
+    attempts.set(email, { count, blockedUntil, lastAttemptAt: now });
+
+    res.on('finish', () => {
+      if (res.statusCode < 400) {
+        attempts.delete(email);
+      }
+    });
+
     return next();
   };
 }
