@@ -5,7 +5,7 @@ import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useContestMode } from '../../context/ContestModeContext.jsx';
 import { Button } from '../../components/Button.jsx';
-import { Spinner } from '../../components/Spinner.jsx';
+import { Spinner, PageLoader } from '../../components/Spinner.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
@@ -352,9 +352,7 @@ export default function AdminPage() {
           )}
 
           {loading ? (
-            <div className="flex justify-center py-12">
-              <Spinner size="lg" />
-            </div>
+            <PageLoader label="Loading admin console..." />
           ) : (
             <>
 

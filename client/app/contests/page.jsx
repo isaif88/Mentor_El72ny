@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { Spinner } from '../../components/Spinner.jsx';
+import { PageLoader } from '../../components/Spinner.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
@@ -59,10 +59,10 @@ export default function ContestsPage() {
           url: contest.url || `https://codeforces.com/contest/${contest.id}`,
           topicName: 'contest',
           status: 'SAVED',
-          notes: `Bookmarked Codeforces Round #${contest.id}`,
+          notes: `Saved Codeforces Round #${contest.id}`,
         });
       } catch (err) {
-        setStatusError(err?.message || 'Failed to sync bookmark to Saved Problems.');
+        setStatusError(err?.message || 'Failed to save contest.');
         return;
       }
     }
@@ -162,9 +162,7 @@ export default function ContestsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Spinner />
-          </div>
+          <PageLoader label="Loading contests..." />
         ) : filteredContests.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 auto-rows-fr">
             {filteredContests.map((contest) => (
@@ -217,14 +215,14 @@ export default function ContestsPage() {
                     <button
                       type="button"
                       onClick={() => toggleBookmark(contest)}
-                      title="Bookmark & sync to Saved Problems"
+                      title="Save to Saved Problems"
                       className={`px-3 py-2 rounded-xl font-label text-label-sm transition-colors cursor-pointer ${
                         bookmarkedIds.includes(contest.id)
                           ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
                           : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
                       }`}
                     >
-                      {bookmarkedIds.includes(contest.id) ? 'Saved ✓' : 'Bookmark Locally'}
+                      {bookmarkedIds.includes(contest.id) ? 'Saved ✓' : 'Save'}
                     </button>
                   )}
                 </div>

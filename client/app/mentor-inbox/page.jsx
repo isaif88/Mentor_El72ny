@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { Spinner } from '../../components/Spinner.jsx';
+import { PageLoader } from '../../components/Spinner.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
@@ -75,11 +75,7 @@ export default function MentorInboxPage() {
   if (loading) {
     return (
       <RouteGuard allowedRoles={['MENTOR']}>
-        <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
-          <div className="flex justify-center py-12">
-            <Spinner size="lg" />
-          </div>
-        </div>
+        <PageLoader label="Loading inbox..." />
       </RouteGuard>
     );
   }

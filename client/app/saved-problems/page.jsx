@@ -9,7 +9,7 @@ import { Button } from '../../components/Button.jsx';
 import { Input } from '../../components/Input.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
-import { Spinner } from '../../components/Spinner.jsx';
+import { PageLoader } from '../../components/Spinner.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
 const STATUS_CYCLE = {
@@ -140,7 +140,7 @@ export default function SavedProblemsPage() {
               Saved Problems
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Problems and contests you&apos;ve bookmarked to revisit and upsolve later
+              Problems and contests you&apos;ve saved to revisit and upsolve later
             </p>
           </div>
           <Button type="button" onClick={() => setShowAddForm((prev) => !prev)}>
@@ -157,7 +157,7 @@ export default function SavedProblemsPage() {
             className="mb-6 p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-primary dark:border-dark-primary space-y-4"
           >
             <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-              Bookmark a Codeforces Problem
+              Save a Codeforces Problem
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               <Input
@@ -234,9 +234,7 @@ export default function SavedProblemsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Spinner />
-          </div>
+          <PageLoader label="Loading saved problems..." />
         ) : filtered.length > 0 ? (
           <div className="space-y-4">
             {filtered.map((problem) => (
@@ -337,7 +335,7 @@ export default function SavedProblemsPage() {
         ) : (
           <EmptyState
             title="No saved problems found"
-            description="Bookmark problems from the Problemset or Contests page, or switch status filter."
+            description="Save problems from the Problemset or Contests page, or switch status filter."
             action={
               <Link href="/problemset">
                 <Button>Browse Problemset</Button>

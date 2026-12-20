@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useContestMode } from '../../context/ContestModeContext.jsx';
-import { Spinner } from '../../components/Spinner.jsx';
+import { PageLoader } from '../../components/Spinner.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
@@ -28,7 +28,7 @@ export default function ProblemsetPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [problems, setProblems] = useState([]);
   const [savedKeys, setSavedKeys] = useState({});
-  const [saveNotice, setSaveNotice] = useState(null);
+  const [saveError, setSaveError] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function ProblemsetPage() {
 
   const handleSaveProblem = async (p) => {
     const key = `${p.contestId}${String(p.index || '').toUpperCase()}`;
-    setSaveNotice(null);
+    setSaveError(null);
     if (user?.role === 'LEARNER') {
       try {
         const url = p.url || `https://codeforces.com/problemset/problem/${p.contestId}/${p.index}`;
@@ -62,9 +62,8 @@ export default function ProblemsetPage() {
           status: 'SAVED',
         });
         setSavedKeys((prev) => ({ ...prev, [key]: true }));
-        setSaveNotice({ type: 'success', message: `Bookmarked ${p.contestId}${p.index} to Dashboard → Saved Problems.` });
       } catch (err) {
-        setSaveNotice({ type: 'error', message: err?.message || 'Failed to bookmark problem.' });
+        setSaveError(err?.message || 'Failed to save problem.');
       }
     }
   };
@@ -115,16 +114,10 @@ export default function ProblemsetPage() {
           />
         </div>
 
-        {saveNotice && (
-          <div
-            className={`mb-4 px-4 py-2.5 rounded-xl text-sm flex items-center justify-between ${
-              saveNotice.type === 'error'
-                ? 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
-                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-            }`}
-          >
-            <span>{saveNotice.message}</span>
-            <button type="button" onClick={() => setSaveNotice(null)} className="ml-3 text-xs underline cursor-pointer">
+        {saveError && (
+          <div className="mb-4 px-4 py-2.5 rounded-xl text-sm flex items-center justify-between bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
+            <span>{saveError}</span>
+            <button type="button" onClick={() => setSaveError(null)} className="ml-3 text-xs underline cursor-pointer">
               Dismiss
             </button>
           </div>
@@ -148,9 +141,7 @@ export default function ProblemsetPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Spinner />
-          </div>
+          <PageLoader label="Loading problems..." />
         ) : problems.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-fr">
             {problems.map((p) => (
@@ -204,7 +195,7 @@ export default function ProblemsetPage() {
                             : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-light-primary border border-transparent'
                         }`}
                       >
-                        {savedKeys[`${p.contestId}${String(p.index || '').toUpperCase()}`] ? 'Bookmarked ✓' : 'Bookmark Locally'}
+                        {savedKeys[`${p.contestId}${String(p.index || '').toUpperCase()}`] ? 'Saved ✓' : 'Save'}
                       </button>
                       {helpBlocked ? (
                         <button

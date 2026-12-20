@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { api, ApiError } from '../../lib/api';
 import { Button } from '../../components/Button.jsx';
-import { Spinner } from '../../components/Spinner.jsx';
+import { Spinner, PageLoader } from '../../components/Spinner.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
@@ -23,12 +24,21 @@ const statusLabels = {
   CLOSED: 'Closed',
 };
 
-export default function MentorRequestsPage() {
+function MentorRequestsContent() {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'mine' ? 'mine' : 'available';
   const [requests, setRequests] = useState([]);
-  const [tab, setTab] = useState('available');
+  const [tab, setTab] = useState(initialTab);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [claiming, setClaiming] = useState(null);
+
+  useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    if (paramTab === 'mine' || paramTab === 'available') {
+      setTab(paramTab);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     fetchRequests();
@@ -116,9 +126,7 @@ export default function MentorRequestsPage() {
         </section>
 
         {loading ? (
-          <div className="flex justify-center py-12">
-            <Spinner size="lg" />
-          </div>
+          <PageLoader label="Loading requests..." />
         ) : error ? (
           <div className="space-y-3">
             <ErrorMessage error={error} />
@@ -245,5 +253,19 @@ export default function MentorRequestsPage() {
         )}
       </div>
     </RouteGuard>
+  );
+}
+
+export default function MentorRequestsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] flex items-center justify-center">
+          <Spinner size="lg" />
+        </div>
+      }
+    >
+      <MentorRequestsContent />
+    </Suspense>
   );
 }

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { Spinner } from '../../components/Spinner.jsx';
+import { Spinner, PageLoader } from '../../components/Spinner.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 import { Button } from '../../components/Button.jsx';
@@ -96,11 +96,7 @@ export default function CodeReviewPage() {
   if (loading) {
     return (
       <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
-        <div className="max-w-screen-2xl mx-auto px-gutter-lg py-section">
-          <div className="flex justify-center py-12">
-            <Spinner size="lg" />
-          </div>
-        </div>
+        <PageLoader label="Loading code reviews..." />
       </RouteGuard>
     );
   }

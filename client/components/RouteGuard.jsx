@@ -3,6 +3,7 @@
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { PageLoader } from './Spinner.jsx';
 
 export function RouteGuard({ allowedRoles = [], children }) {
   const { user, loading } = useAuth();
@@ -25,11 +26,7 @@ export function RouteGuard({ allowedRoles = [], children }) {
   }, [user, loading, allowedRoles, router]);
 
   if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full w-8 h-8 border-2 border-light-outline-variant dark:border-dark-outline-variant border-t-light-primary dark:border-t-dark-primary" />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (!user) {

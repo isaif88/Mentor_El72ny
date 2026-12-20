@@ -8,6 +8,7 @@ import { api, ApiError } from '../../lib/api';
 import { Button } from '../../components/Button.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
+import { PageLoader } from '../../components/Spinner.jsx';
 import { InteractivePieChart, WeeklyActivityChart } from '../../components/DashboardCharts.jsx';
 
 export default function DashboardPage() {
@@ -194,9 +195,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <RouteGuard allowedRoles={['LEARNER']}>
-        <div className="flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full w-8 h-8 border-2 border-light-outline-variant dark:border-dark-outline-variant border-t-light-primary dark:border-t-dark-primary" />
-        </div>
+        <PageLoader label="Loading dashboard..." />
       </RouteGuard>
     );
   }
@@ -644,7 +643,7 @@ export default function DashboardPage() {
             )) : (
               <EmptyState
                 title="No saved problems yet"
-                description="Click 'Bookmark Locally' on the Problemset or Contests page to save items here."
+                description="Click 'Save' on the Problemset or Contests page to save items here."
               />
             )}
           </div>
