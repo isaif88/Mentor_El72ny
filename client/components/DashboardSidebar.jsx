@@ -44,7 +44,7 @@ export default function DashboardSidebar() {
       : user?.role === 'MENTOR'
       ? [
           { id: 'overview', label: 'Dashboard', href: '/mentor-dashboard', icon: 'dashboard' },
-          { id: 'performance', label: 'Performance', href: '/mentor-performance', icon: 'analytics' },
+          { id: 'performance', label: 'Performance', href: '/mentor-dashboard#performance', icon: 'analytics' },
           { id: 'inbox', label: 'Inbox', href: '/mentor-inbox', icon: 'inbox' },
           { id: 'learners', label: 'My Learners', href: '/my-learners', icon: 'people' },
           { id: 'workspace', label: 'Workspace', href: '/mentor-requests', icon: 'work' },

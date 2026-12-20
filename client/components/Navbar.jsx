@@ -90,11 +90,9 @@ export function Navbar() {
         ];
 
   const mentorLinks = [
-    { href: '/mentor-dashboard', label: 'Dashboard' },
     { href: '/mentor-inbox', label: 'Inbox' },
     { href: '/my-learners', label: 'My Learners' },
     { href: '/mentor-requests', label: 'Workspace' },
-    { href: '/mentor-performance', label: 'Performance' },
     { href: '/code-review', label: 'Code Review' },
     { href: '/code-visualization', label: 'Code Visualization' },
   ];
@@ -165,8 +163,9 @@ export function Navbar() {
                 <div className="flex items-center gap-gutter-xs">
                   <Link
                     href="/admin"
-                    title="Go to Admin Dashboard"
-                    className="flex items-center gap-gutter-sm h-10 px-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
+                    title={`${user.name} (${user.role}) — Go to Admin Dashboard`}
+                    aria-label="Go to Admin Dashboard"
+                    className="flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
                   >
                     <div className="w-8 h-8 rounded-full overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md border-2 border-light-on-surface dark:border-dark-on-surface shrink-0">
                       {user.avatar ? (
@@ -174,14 +173,6 @@ export function Navbar() {
                       ) : (
                         getInitials(user.name)
                       )}
-                    </div>
-                    <div className="hidden sm:flex items-center gap-1.5 min-w-0 pr-1">
-                      <span className="font-label text-label-md max-w-[110px] truncate">
-                        {user.name}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-code text-[10px] font-semibold uppercase shrink-0">
-                        {user.role}
-                      </span>
                     </div>
                   </Link>
                   <button
@@ -202,7 +193,9 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-gutter-sm h-10 px-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
+                  aria-label="Open profile menu"
+                  title={`${user.name} (${user.role})`}
+                  className="flex items-center gap-1 h-10 px-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
                 >
                   <div className="w-8 h-8 rounded-full overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md border-2 border-light-on-surface dark:border-dark-on-surface shrink-0">
                     {user.avatar ? (
@@ -210,14 +203,6 @@ export function Navbar() {
                     ) : (
                       getInitials(user.name)
                     )}
-                  </div>
-                  <div className="hidden sm:flex items-center gap-1.5 min-w-0">
-                    <span className="font-label text-label-md max-w-[110px] truncate">
-                      {user.name}
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-code text-[10px] font-semibold uppercase shrink-0">
-                      {user.role}
-                    </span>
                   </div>
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     {profileOpen ? 'expand_less' : 'expand_more'}

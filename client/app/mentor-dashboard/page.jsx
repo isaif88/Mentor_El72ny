@@ -199,12 +199,120 @@ export default function MentorDashboardPage() {
                   <Link href="/code-review" className="p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low hover:border-light-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
                     Community Code Reviews
                   </Link>
-                  <Link href="/mentor-performance" className="p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low hover:border-light-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
+                  <a href="#performance" className="p-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low hover:border-light-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
                     Performance &amp; Ratings
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
+
+            <section id="performance" className="p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                    Performance &amp; Ratings
+                  </h2>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Track your mentorship statistics, completion rate, and learner feedback.
+                  </p>
+                </div>
+                {perf?.needsReassessment && (
+                  <Link href="/reassessment">
+                    <Button size="sm">Start Reassessment</Button>
+                  </Link>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span className="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Average Rating
+                  </span>
+                  <b className="block font-code text-2xl font-semibold text-light-primary dark:text-dark-primary mt-1">
+                    {perf?.averageRating ?? 'N/A'}
+                  </b>
+                </div>
+                <div className="p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span className="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Total Reviews
+                  </span>
+                  <b className="block font-code text-2xl font-semibold text-light-on-surface dark:text-dark-on-surface mt-1">
+                    {perf?.totalReviews ?? 0}
+                  </b>
+                </div>
+                <div className="p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span className="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Avg Response Time
+                  </span>
+                  <b className="block font-code text-2xl font-semibold text-light-on-surface dark:text-dark-on-surface mt-1">
+                    {perf?.avgResponseTime || 'N/A'}
+                  </b>
+                </div>
+                <div className="p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span className="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Completion Rate ({perf?.solvedCount ?? 0}/{perf?.totalHandled ?? 0})
+                  </span>
+                  <b className="block font-code text-2xl font-semibold text-emerald-500 mt-1">
+                    {perf?.completionRate ?? 0}%
+                  </b>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                  Recent Learner Feedback
+                </h3>
+                {Array.isArray(perf?.recentRatings) && perf.recentRatings.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {perf.recentRatings.map((feedback) => (
+                      <div
+                        key={feedback.id}
+                        className="p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
+                              {feedback.learnerName || 'Learner'}
+                            </p>
+                            {feedback.problemName && (
+                              <p className="font-code text-code-sm text-light-primary dark:text-dark-primary">
+                                {feedback.problemName}
+                              </p>
+                            )}
+                          </div>
+                          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                            {new Date(feedback.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        {feedback.comment && (
+                          <p className="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                            {feedback.comment}
+                          </p>
+                        )}
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <span
+                              key={star}
+                              className={`material-symbols-outlined text-[16px] ${
+                                star <= (feedback.stars ?? 0)
+                                  ? 'text-light-warning dark:text-dark-warning'
+                                  : 'text-light-on-surface-variant/30 dark:text-dark-on-surface-variant/30'
+                              }`}
+                            >
+                              star
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant py-4">
+                    No learner feedback yet.
+                  </p>
+                )}
+              </div>
+            </section>
           </>
         )}
       </div>
