@@ -8,7 +8,9 @@ function formatAdminMentor(mentorProfile) {
   return {
     id: mentorProfile.user.id,
     name: mentorProfile.user.name,
+    username: mentorProfile.user.username || null,
     email: mentorProfile.user.email,
+    isSuspended: Boolean(mentorProfile.user.isSuspended),
     status: mentorProfile.status,
     cfHandle: mentorProfile.cfHandle,
     cfVerified: mentorProfile.cfVerified,
@@ -23,7 +25,7 @@ async function findMentorByIdOrUserId(id) {
     },
     include: {
       user: {
-        select: { id: true, name: true, email: true },
+        select: { id: true, name: true, username: true, email: true, isSuspended: true },
       },
     },
   });
@@ -38,7 +40,7 @@ export async function listMentors({ status, page, limit }) {
       where,
       include: {
         user: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true, username: true, email: true, isSuspended: true },
         },
       },
       orderBy: { user: { createdAt: 'desc' } },
@@ -349,7 +351,17 @@ export async function getRecordingForAdmin(adminId, recordingId) {
 export async function listLearners() {
   const rows = await prisma.learnerProfile.findMany({
     include: {
-      user: { select: { id: true, name: true, email: true, isSuspended: true, createdAt: true } },
+      user: {
+        select: {
+          id: true,
+          name: true,
+          username: true,
+          email: true,
+          isSuspended: true,
+          inContest: true,
+          createdAt: true,
+        },
+      },
     },
     orderBy: { user: { createdAt: 'desc' } },
   });
@@ -358,7 +370,10 @@ export async function listLearners() {
     items: rows.map((lp) => ({
       id: lp.user.id,
       name: lp.user.name,
+      username: lp.user.username || null,
       email: lp.user.email,
+      isSuspended: Boolean(lp.user.isSuspended),
+      inContest: Boolean(lp.user.inContest),
       status: lp.user.isSuspended ? 'SUSPENDED' : 'ACTIVE',
       cfHandle: lp.cfHandle,
       cfVerified: lp.cfVerified,
@@ -367,17 +382,97 @@ export async function listLearners() {
   };
 }
 
-export async function listAssessmentResults() {
-  const attempts = await prisma.assessmentAttempt.findMany({
-    include: {
-      user: { select: { id: true, name: true, email: true } },
-      assessment: { select: { id: true, title: true, passingScore: true } },
-    },
-    orderBy: { startedAt: 'desc' },
-    take: 50,
+export async function deleteUser(adminId, targetUserId) {
+  if (adminId === targetUserId) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'You cannot delete your own admin account');
+  }
+
+  const target = await prisma.user.findUnique({
+    where: { id: targetUserId },
+    select: { id: true, role: true, email: true },
+  });
+  if (!target) {
+    throw new AppError(404, 'NOT_FOUND', 'User not found');
+  }
+  if (target.role === 'ADMIN') {
+    throw new AppError(403, 'FORBIDDEN', 'Admin accounts cannot be deleted');
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.auditLog.create({
+      data: {
+        actorId: adminId,
+        action: 'USER_DELETED',
+        targetType: 'User',
+        targetId: targetUserId,
+        metadata: { email: target.email, role: target.role },
+      },
+    });
+    await tx.user.delete({ where: { id: targetUserId } });
   });
 
+  return { ok: true };
+}
+
+export async function updateAssessmentPassingScore(adminId, assessmentId, passingScore) {
+  const existing = await prisma.assessment.findUnique({
+    where: { id: assessmentId },
+    select: { id: true, title: true },
+  });
+  if (!existing) {
+    throw new AppError(404, 'NOT_FOUND', 'Assessment not found');
+  }
+
+  const updated = await prisma.assessment.update({
+    where: { id: assessmentId },
+    data: { passingScore },
+    select: {
+      id: true,
+      title: true,
+      passingScore: true,
+      timeLimitMinutes: true,
+      isActive: true,
+    },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      actorId: adminId,
+      action: 'ASSESSMENT_PASSING_SCORE_UPDATED',
+      targetType: 'Assessment',
+      targetId: assessmentId,
+      metadata: { passingScore },
+    },
+  });
+
+  return { assessment: updated };
+}
+
+export async function listAssessmentResults() {
+  const [attempts, assessments] = await Promise.all([
+    prisma.assessmentAttempt.findMany({
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+        assessment: { select: { id: true, title: true, passingScore: true } },
+      },
+      orderBy: { startedAt: 'desc' },
+      take: 50,
+    }),
+    prisma.assessment.findMany({
+      select: {
+        id: true,
+        title: true,
+        passingScore: true,
+        timeLimitMinutes: true,
+        isActive: true,
+        _count: { select: { questions: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+  ]);
+
   return {
+    assessments,
     items: attempts.map((a) => {
       const result =
         a.status === 'IN_PROGRESS'
@@ -392,7 +487,9 @@ export async function listAssessmentResults() {
         id: a.id,
         learnerName: a.user.name,
         learnerEmail: a.user.email,
+        assessmentId: a.assessment.id,
         assessmentTitle: a.assessment.title,
+        passingScore: a.assessment.passingScore,
         score: a.score,
         passed: a.passed,
         status: a.status,

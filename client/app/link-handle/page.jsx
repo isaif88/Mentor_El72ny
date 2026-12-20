@@ -118,11 +118,11 @@ export default function LinkHandlePage() {
   };
 
   return (
-    <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']} skipCodeforcesCheck>
+    <RouteGuard allowedRoles={['LEARNER', 'MENTOR']} skipCodeforcesCheck>
       <div className="flex-1 max-w-2xl w-full mx-auto px-gutter-lg py-section flex flex-col gap-gutter-lg">
         <div className="flex items-center justify-between gap-gutter-md">
           <Link
-            href={user?.role === 'LEARNER' ? '/dashboard' : user?.role === 'MENTOR' ? '/mentor-requests' : '/admin'}
+            href={user?.role === 'LEARNER' ? '/dashboard' : '/mentor-dashboard'}
             className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary font-label text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change"
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>

@@ -229,8 +229,8 @@ export default function LandingPage() {
                   </Link>
                   <Link href="/login">
                     <Button variant="outline" size="lg" className="px-6 py-3">
-                      <span className="material-symbols-outlined text-[18px]">bolt</span>
-                      <span>Try Instant Demo</span>
+                      <span className="material-symbols-outlined text-[18px]">login</span>
+                      <span>Sign In</span>
                     </Button>
                   </Link>
                 </>
@@ -627,7 +627,7 @@ export default function LandingPage() {
               </h2>
 
               <p className="font-body text-body-lg text-[#94A3B8] max-w-xl leading-relaxed mb-8">
-                Join BATU ICPC learners and mentors today—or jump straight into our instant demo accounts to explore the full dashboard and analytics.
+                Join BATU ICPC learners and mentors today—verify your Codeforces handle and start climbing with structured hints.
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -639,7 +639,7 @@ export default function LandingPage() {
                 </Link>
                 <Link href="/login">
                   <Button variant="secondary" size="lg" className="px-7 py-3.5">
-                    Demo Sign-In
+                    Sign In
                   </Button>
                 </Link>
               </div>

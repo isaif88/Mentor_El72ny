@@ -112,6 +112,28 @@ export async function createAssessment(req, res, next) {
   }
 }
 
+export async function deleteUser(req, res, next) {
+  try {
+    const result = await adminService.deleteUser(req.user.id, req.params.id);
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function updateAssessmentPassingScore(req, res, next) {
+  try {
+    const result = await adminService.updateAssessmentPassingScore(
+      req.user.id,
+      req.params.id,
+      req.body.passingScore
+    );
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 export async function listMentorApplications(_req, res, next) {
   try {
     const result = await adminService.listMentorApplications();

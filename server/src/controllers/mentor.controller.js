@@ -41,6 +41,33 @@ export async function getMyInbox(req, res, next) {
   }
 }
 
+export async function getMyLearners(req, res, next) {
+  try {
+    const result = await mentorService.getMyLearners(req.user.id);
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getMyPerformance(req, res, next) {
+  try {
+    const result = await mentorService.getMyPerformance(req.user.id);
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getMyDashboard(req, res, next) {
+  try {
+    const result = await mentorService.getMyDashboard(req.user.id);
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 export async function listMentors(req, res, next) {
   try {
     const result = await mentorDiscoveryService.listPublicMentors({

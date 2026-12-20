@@ -1,5 +1,7 @@
 import { prisma } from '../utils/prisma.js';
 import { AppError } from '../utils/AppError.js';
+import { signJwt } from '../utils/jwt.js';
+import { getMe } from './auth.service.js';
 import { saveRecording } from './storage/recordingStorage.js';
 import { createAndEmitNotification } from './notification.service.js';
 
@@ -170,8 +172,6 @@ export async function submitAssessment(userId, attemptId, { answers }) {
     attempt.assessment.passingScore
   );
 
-  const autoActivate = process.env.AUTO_ACTIVATE_MENTOR === 'true';
-
   const updatedAttempt = await prisma.$transaction(async (tx) => {
     await tx.assessmentAnswer.createMany({
       data: graded.map((g) => ({
@@ -193,58 +193,86 @@ export async function submitAssessment(userId, attemptId, { answers }) {
       },
     });
 
+    const currentUser = await tx.user.findUnique({
+      where: { id: userId },
+      include: { learnerProfile: true },
+    });
+
     const pendingApp = await tx.mentorApplication.findFirst({
-      where: { userId, status: 'PENDING' },
+      where: { userId, status: { in: ['PENDING', 'ASSESSMENT_FAILED'] } },
       orderBy: { createdAt: 'desc' },
     });
 
-    if (pendingApp) {
-      if (passed && autoActivate) {
+    if (passed) {
+      if (pendingApp) {
         await tx.mentorApplication.update({
           where: { id: pendingApp.id },
           data: { status: 'APPROVED', attemptId },
         });
+      }
+
+      if (currentUser && currentUser.role === 'LEARNER') {
         await tx.user.update({
           where: { id: userId },
           data: { role: 'MENTOR' },
         });
+
+        const cfHandle = pendingApp?.cfHandle || currentUser.learnerProfile?.cfHandle || null;
+        const cfVerified = Boolean(cfHandle && (pendingApp?.cfHandle || currentUser.learnerProfile?.cfVerified));
+        const cfRating = currentUser.learnerProfile?.cfRating ?? null;
+
         await tx.mentorProfile.upsert({
           where: { userId },
           create: {
             userId,
             status: 'APPROVED',
-            cfHandle: pendingApp.cfHandle,
-            cfVerified: Boolean(pendingApp.cfHandle),
+            cfHandle,
+            cfVerified,
+            cfRating,
           },
           update: {
             status: 'APPROVED',
-            cfHandle: pendingApp.cfHandle,
-            cfVerified: Boolean(pendingApp.cfHandle),
+            ...(cfHandle ? { cfHandle, cfVerified } : {}),
+            ...(cfRating !== null ? { cfRating } : {}),
           },
         });
+
         await tx.roleTransitionHistory.create({
           data: {
             userId,
             fromRole: 'LEARNER',
             toRole: 'MENTOR',
-            reason: 'Passed mentor assessment (auto-activated)',
-          },
-        });
-      } else {
-        await tx.mentorApplication.update({
-          where: { id: pendingApp.id },
-          data: {
-            status: passed ? 'ASSESSMENT_PASSED' : 'ASSESSMENT_FAILED',
-            attemptId,
+            reason: 'Passed mentor qualification assessment',
           },
         });
       }
+    } else if (pendingApp) {
+      await tx.mentorApplication.update({
+        where: { id: pendingApp.id },
+        data: { status: 'ASSESSMENT_FAILED', attemptId },
+      });
     }
 
     return savedAttempt;
   });
 
-  return { attempt: updatedAttempt };
+  if (passed) {
+    const me = await getMe(userId);
+    const freshUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, tokenVersion: true },
+    });
+    const token = signJwt(freshUser || { id: userId, tokenVersion: 0 });
+    return {
+      attempt: updatedAttempt,
+      upgradedToMentor: me.user.role === 'MENTOR',
+      user: me.user,
+      profile: me.profile,
+      token,
+    };
+  }
+
+  return { attempt: updatedAttempt, upgradedToMentor: false };
 }
 
 export async function getAttemptResult(userId, role, attemptId) {

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as inboxController from '../controllers/inbox.controller.js';
 import { requireAuth } from '../middleware/auth.js';
+import { blockInContestMode } from '../middleware/contestMode.js';
 import { validate } from '../middleware/validate.js';
 import {
   conversationIdParamsSchema,
@@ -15,6 +16,7 @@ router.use(requireAuth);
 
 router.post(
   '/',
+  blockInContestMode,
   validate({ body: createConversationSchema }),
   inboxController.createConversation
 );
@@ -27,6 +29,7 @@ router.get(
 
 router.post(
   '/:id/messages',
+  blockInContestMode,
   validate({ params: conversationIdParamsSchema, body: sendMessageSchema }),
   inboxController.sendMessage
 );

@@ -15,6 +15,9 @@ router.get('/', requireAuth, mentorController.listMentors);
 router.get('/recommendations', requireAuth, mentorController.recommendMentors);
 
 router.get('/me', requireAuth, requireRole('MENTOR'), mentorController.getMyProfile);
+router.get('/me/dashboard', requireAuth, requireRole('MENTOR'), mentorController.getMyDashboard);
+router.get('/me/performance', requireAuth, requireRole('MENTOR'), mentorController.getMyPerformance);
+router.get('/my-learners', requireAuth, requireRole('MENTOR'), mentorController.getMyLearners);
 router.put(
   '/me/topics',
   requireAuth,

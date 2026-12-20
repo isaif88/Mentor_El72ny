@@ -25,8 +25,18 @@ export default function MentorInboxPage() {
     setError(null);
 
     try {
-      const response = await api.get(`/help-requests?scope=mine&status=${filter === 'all' ? '' : filter}`);
-      setRequests(response.items || []);
+      const params = new URLSearchParams();
+      params.set('scope', 'mine');
+      if (filter !== 'all' && filter !== 'unread') {
+        params.set('status', filter);
+      }
+      const response = await api.get(`/help-requests?${params.toString()}`);
+      const items = response.items || [];
+      setRequests(
+        filter === 'unread'
+          ? items.filter((r) => r.status === 'OPEN' || r.status === 'ASSIGNED')
+          : items
+      );
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err);

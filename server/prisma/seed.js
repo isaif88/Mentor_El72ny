@@ -132,9 +132,122 @@ async function main() {
     });
   }
 
+  const mentorQuestions = [
+    {
+      category: 'Complexity Analysis',
+      prompt: 'With n <= 2 * 10^5 and a 1-second time limit on Codeforces, which worst-case time complexity is generally too slow and risks TLE?',
+      options: ['O(n)', 'O(n log n)', 'O(n sqrt(n))', 'O(n^2)'],
+      correctAnswer: 'O(n^2)',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Dynamic Programming',
+      prompt: 'In the 0/1 Knapsack problem with capacity W and n items, why do we iterate capacity w backwards from W down to weight[i] in a 1D DP array?',
+      options: [
+        'To reduce space complexity from O(W) to O(1)',
+        'To ensure each item is used at most once instead of multiple times',
+        'To make the time complexity O(n log W)',
+        'Because items must be sorted by value first',
+      ],
+      correctAnswer: 'To ensure each item is used at most once instead of multiple times',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Graphs',
+      prompt: 'Which algorithm finds the shortest path in an unweighted graph in O(V + E) time?',
+      options: ['Depth-First Search (DFS)', 'Breadth-First Search (BFS)', 'Bellman-Ford', 'Floyd-Warshall'],
+      correctAnswer: 'Breadth-First Search (BFS)',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Number Theory',
+      prompt: 'If p is a prime number and gcd(a, p) = 1, what is the modular inverse of a modulo p according to Fermat\'s Little Theorem?',
+      options: ['a^(p-1) mod p', 'a^(p-2) mod p', 'a^(p+1) mod p', '(p - a) mod p'],
+      correctAnswer: 'a^(p-2) mod p',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Data Structures',
+      prompt: 'A learner needs to answer 10^5 range sum queries and perform 10^5 point updates on an array of size 10^5. Which structure is best suited?',
+      options: ['Prefix Sum Array only', 'Fenwick Tree (BIT) or Segment Tree', 'Linked List', 'Bubble Sort'],
+      correctAnswer: 'Fenwick Tree (BIT) or Segment Tree',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Binary Search',
+      prompt: 'When applying Binary Search on the Answer to find the minimum feasible value X, what property must the check(X) predicate satisfy?',
+      options: [
+        'It must be strictly alternating',
+        'It must be monotonic (e.g., false, false, ..., true, true)',
+        'X must be a prime number',
+        'The input array must already be sorted in descending order',
+      ],
+      correctAnswer: 'It must be monotonic (e.g., false, false, ..., true, true)',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Debugging & C++',
+      prompt: 'A learner gets Wrong Answer on test 2 when using std::unordered_map<long long, int> on Codeforces. What is a common hidden cause?',
+      options: [
+        'unordered_map only accepts string keys',
+        'Anti-hash collision tests causing O(n) per lookup and TLE/WA',
+        'unordered_map sorts keys in reverse order',
+        'unordered_map cannot store negative integers',
+      ],
+      correctAnswer: 'Anti-hash collision tests causing O(n) per lookup and TLE/WA',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Greedy',
+      prompt: 'In the classic Activity Selection problem (maximum non-overlapping intervals), how should intervals be sorted for an optimal greedy choice?',
+      options: [
+        'By start time ascending',
+        'By duration ascending',
+        'By end time ascending',
+        'By start time descending',
+      ],
+      correctAnswer: 'By end time ascending',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Mentorship Pedagogy',
+      prompt: 'A learner submits code with an off-by-one bug in binary search and asks for a Level 1 (Nudge) hint. What is the best mentor response?',
+      options: [
+        'Paste your own Accepted solution directly',
+        'Ask the learner to trace their loop termination condition on a 2-element array',
+        'Tell them to skip the problem and try an easier one',
+        'Share a link to someone else\'s submission',
+      ],
+      correctAnswer: 'Ask the learner to trace their loop termination condition on a 2-element array',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Contest Integrity',
+      prompt: 'A learner messages you asking for help on a problem from a live Codeforces round that is currently running. What should you do?',
+      options: [
+        'Send them Level 3 approach hints privately',
+        'Decline to help until the live contest ends to preserve fair play',
+        'Write only the pseudocode for them',
+        'Debug their code without telling them the verdict',
+      ],
+      correctAnswer: 'Decline to help until the live contest ends to preserve fair play',
+      points: 10,
+      isObjective: true,
+    },
+  ];
+
   const existingAssessment = await prisma.assessment.findFirst({
     where: { title: 'BATU ICPC Mentor Qualification Exam' },
-    select: { id: true },
+    select: { id: true, _count: { select: { questions: true } } },
   });
 
   if (!existingAssessment) {
@@ -142,60 +255,27 @@ async function main() {
       data: {
         title: 'BATU ICPC Mentor Qualification Exam',
         description:
-          'Covers algorithms, data structures, complexity analysis, and spoiler-free mentoring scenarios.',
+          'Covers complexity analysis, DP, graphs, number theory, data structures, debugging, and spoiler-free mentoring.',
         timeLimitMinutes: 30,
-        passingScore: 60,
+        passingScore: 70,
         proctoringPolicy: 'REQUIRED',
         isActive: true,
         questions: {
-          create: [
-            {
-              category: 'Algorithms',
-              prompt: 'What is the time complexity of binary search on a sorted array of size n?',
-              options: ['O(n)', 'O(log n)', 'O(n log n)', 'O(1)'],
-              correctAnswer: 'O(log n)',
-              points: 20,
-              isObjective: true,
-            },
-            {
-              category: 'Data Structures',
-              prompt: 'Which data structure supports both union and find operations in near-constant amortized time O(alpha(n))?',
-              options: ['Segment Tree', 'Disjoint Set Union (DSU)', 'Min-Heap', 'Trie'],
-              correctAnswer: 'Disjoint Set Union (DSU)',
-              points: 20,
-              isObjective: true,
-            },
-            {
-              category: 'Code Review',
-              prompt: 'A learner multiplies two 10^9 integers inside a 32-bit int variable in C++ and gets Wrong Answer. What is the root cause?',
-              options: ['Array out of bounds', 'Signed 32-bit integer overflow', 'Infinite recursion', 'Floating-point precision loss'],
-              correctAnswer: 'Signed 32-bit integer overflow',
-              points: 20,
-              isObjective: true,
-            },
-            {
-              category: 'Graphs',
-              prompt: 'Which algorithm finds shortest paths from a single source in a graph with non-negative edge weights in O((V + E) log V)?',
-              options: ['BFS', 'Dijkstra with priority queue', 'Floyd-Warshall', 'Kruskal'],
-              correctAnswer: 'Dijkstra with priority queue',
-              points: 20,
-              isObjective: true,
-            },
-            {
-              category: 'Mentorship',
-              prompt: 'In the MentorLoop Hint Ladder, what should a Level 1 (Nudge) hint provide?',
-              options: [
-                'The complete accepted C++ code',
-                'A gentle question or observation about where to look without spoilers',
-                'The full step-by-step DP transition formula',
-                'A link to the official editorial',
-              ],
-              correctAnswer: 'A gentle question or observation about where to look without spoilers',
-              points: 20,
-              isObjective: true,
-            },
-          ],
+          create: mentorQuestions,
         },
+      },
+    });
+  } else if (existingAssessment._count.questions < mentorQuestions.length) {
+    await prisma.assessmentQuestion.deleteMany({
+      where: { assessmentId: existingAssessment.id },
+    });
+    await prisma.assessment.update({
+      where: { id: existingAssessment.id },
+      data: {
+        passingScore: 70,
+        description:
+          'Covers complexity analysis, DP, graphs, number theory, data structures, debugging, and spoiler-free mentoring.',
+        questions: { create: mentorQuestions },
       },
     });
   }

@@ -1,5 +1,6 @@
 import * as codeforcesVerifyService from '../services/codeforcesVerify.service.js';
 import { getContestList, getProblemset } from '../services/codeforces/index.js';
+import { prisma } from '../utils/prisma.js';
 
 export async function startVerification(req, res, next) {
   try {
@@ -56,6 +57,30 @@ export async function listProblems(req, res, next) {
     }
 
     return res.json({ items: items.slice(0, limit), total: items.length });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function setContestStatus(req, res, next) {
+  try {
+    const { inContest, contestId, contestName } = req.body;
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data: {
+        inContest,
+        inContestId: inContest ? contestId ?? null : null,
+        inContestName: inContest ? contestName ?? null : null,
+        inContestUpdatedAt: new Date(),
+      },
+      select: {
+        inContest: true,
+        inContestId: true,
+        inContestName: true,
+        inContestUpdatedAt: true,
+      },
+    });
+    return res.json(updated);
   } catch (err) {
     return next(err);
   }

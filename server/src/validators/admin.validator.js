@@ -52,3 +52,7 @@ export const topicPrerequisiteSchema = z.object({
 export const approveApplicationSchema = z.object({
   reviewNote: z.string().trim().max(1000).optional(),
 }).strict();
+
+export const updatePassingScoreSchema = z.object({
+  passingScore: z.coerce.number().int().min(1).max(100),
+}).strict();

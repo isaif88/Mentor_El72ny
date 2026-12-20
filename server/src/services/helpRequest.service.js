@@ -72,10 +72,24 @@ function formatHintForRole(hint, role) {
 }
 
 export async function createHelpRequest(learnerId, data) {
-  const profile = await prisma.learnerProfile.findUnique({
-    where: { userId: learnerId },
-    select: { cfVerified: true },
-  });
+  const [userRecord, profile] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: learnerId },
+      select: { inContest: true, inContestName: true },
+    }),
+    prisma.learnerProfile.findUnique({
+      where: { userId: learnerId },
+      select: { cfVerified: true },
+    }),
+  ]);
+
+  if (userRecord?.inContest) {
+    throw new AppError(
+      403,
+      'CONTEST_MODE_ACTIVE',
+      `You cannot submit Ask for Help while you are in an active contest${userRecord.inContestName ? ` (${userRecord.inContestName})` : ''}.`
+    );
+  }
 
   if (!profile || !profile.cfVerified) {
     throw new AppError(

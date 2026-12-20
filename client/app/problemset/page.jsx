@@ -24,7 +24,26 @@ export default function ProblemsetPage() {
   const [selectedTopic, setSelectedTopic] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [problems, setProblems] = useState([]);
+  const [savedKeys, setSavedKeys] = useState({});
   const [loading, setLoading] = useState(true);
+
+  const handleSaveProblem = async (p) => {
+    const key = `${p.contestId}${p.index}`;
+    setSavedKeys((prev) => ({ ...prev, [key]: true }));
+    if (user?.role === 'LEARNER') {
+      try {
+        await api.post('/learners/me/saved-problems', {
+          title: `${p.contestId}${p.index} - ${p.name}`,
+          url: p.url,
+          topic: p.tags?.[0] || 'implementation',
+          difficulty: p.rating ? Number(p.rating) : undefined,
+          status: 'SAVED',
+        });
+      } catch {
+        // ignore if already saved
+      }
+    }
+  };
 
   useEffect(() => {
     if (authLoading || !user) return;
@@ -52,7 +71,7 @@ export default function ProblemsetPage() {
   }, [authLoading, user, selectedTopic, searchQuery]);
 
   return (
-    <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
+    <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
       <div className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-section animate-fade-up">
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -135,12 +154,27 @@ export default function ProblemsetPage() {
                   >
                     Solve on CF
                   </a>
-                  <Link
-                    href={`/ask-help?contestId=${p.contestId}&index=${p.index}`}
-                    className="px-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:border-light-primary border border-transparent transition-colors"
-                  >
-                    Ask Help
-                  </Link>
+                  {user?.role === 'LEARNER' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveProblem(p)}
+                        className={`px-3 py-2 rounded-xl font-label text-label-sm transition-colors cursor-pointer ${
+                          savedKeys[`${p.contestId}${p.index}`]
+                            ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
+                            : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-light-primary border border-transparent'
+                        }`}
+                      >
+                        {savedKeys[`${p.contestId}${p.index}`] ? 'Saved ✓' : 'Save'}
+                      </button>
+                      <Link
+                        href={`/ask-help?contestId=${p.contestId}&index=${p.index}&name=${encodeURIComponent(p.name || '')}`}
+                        className="px-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:border-light-primary border border-transparent transition-colors"
+                      >
+                        Ask Help
+                      </Link>
+                    </>
+                  )}
                 </div>
               </div>
             ))}

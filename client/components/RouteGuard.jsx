@@ -16,7 +16,7 @@ export function RouteGuard({ allowedRoles = [], children }) {
       }
       if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
         if (user.role === 'LEARNER') router.replace('/dashboard');
-        else if (user.role === 'MENTOR') router.replace('/mentor-requests');
+        else if (user.role === 'MENTOR') router.replace('/mentor-dashboard');
         else if (user.role === 'ADMIN') router.replace('/admin');
         else router.replace('/');
         return;

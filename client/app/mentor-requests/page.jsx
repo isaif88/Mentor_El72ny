@@ -44,7 +44,12 @@ export default function MentorRequestsPage() {
       const response = await api.get(`/help-requests?${params.toString()}`);
       setRequests(response.items || []);
     } catch (err) {
-      if (err instanceof ApiError) {
+      if (err instanceof ApiError && err.code === 'FORBIDDEN' && tab === 'available') {
+        setError({
+          message:
+            'Your mentor account is currently pending Committee approval (or Codeforces handle verification). Once approved, you can browse and claim open learner requests.',
+        });
+      } else if (err instanceof ApiError) {
         setError(err);
       } else {
         setError({ message: 'Failed to fetch requests' });

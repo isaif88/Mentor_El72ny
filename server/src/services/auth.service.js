@@ -68,8 +68,23 @@ function sanitizeUser(user) {
   return {
     id: user.id,
     email: user.email,
+    username: user.username || null,
     name: user.name,
     role: user.role,
+    phone: user.phone || null,
+    bio: user.bio || null,
+    university: user.university || null,
+    major: user.major || null,
+    academicYear: user.academicYear || null,
+    city: user.city || null,
+    telegram: user.telegram || null,
+    githubUrl: user.githubUrl || null,
+    linkedinUrl: user.linkedinUrl || null,
+    avatar: user.avatar || null,
+    avatarPreset: user.avatarPreset || 'teal',
+    inContest: Boolean(user.inContest),
+    inContestId: user.inContestId || null,
+    inContestName: user.inContestName || null,
   };
 }
 
@@ -183,9 +198,24 @@ export async function getMe(userId) {
     select: {
       id: true,
       email: true,
+      username: true,
       name: true,
       role: true,
       isSuspended: true,
+      phone: true,
+      bio: true,
+      university: true,
+      major: true,
+      academicYear: true,
+      city: true,
+      telegram: true,
+      githubUrl: true,
+      linkedinUrl: true,
+      avatar: true,
+      avatarPreset: true,
+      inContest: true,
+      inContestId: true,
+      inContestName: true,
       createdAt: true,
       learnerProfile: true,
       mentorProfile: {
@@ -217,10 +247,7 @@ export async function getMe(userId) {
 
   return {
     user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
+      ...sanitizeUser(user),
       isSuspended: user.isSuspended,
       createdAt: user.createdAt,
     },

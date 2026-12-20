@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, ApiError } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useContestMode } from '../../context/ContestModeContext.jsx';
 import { Input, Textarea } from '../../components/Input.jsx';
 import { Button } from '../../components/Button.jsx';
@@ -11,8 +12,10 @@ import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
-export default function AskHelpPage() {
+function AskHelpContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { user } = useAuth();
   const { contestMode } = useContestMode();
   const [formData, setFormData] = useState({
     contestId: '',
@@ -22,8 +25,25 @@ export default function AskHelpPage() {
     code: '',
     note: '',
   });
+  const [prefilledName, setPrefilledName] = useState('');
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const cid = searchParams.get('contestId');
+    const idx = searchParams.get('index');
+    const pname = searchParams.get('name');
+    if (cid || idx) {
+      setFormData((prev) => ({
+        ...prev,
+        contestId: cid || prev.contestId,
+        problemIndex: idx || prev.problemIndex,
+      }));
+    }
+    if (pname) setPrefilledName(pname);
+  }, [searchParams]);
+
+  const isBlockedByContest = Boolean(contestMode || user?.inContest);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -87,14 +107,22 @@ export default function AskHelpPage() {
           </p>
         </div>
 
-        {contestMode && (
+        {(contestMode || user?.inContest) && (
           <div className="rounded bg-warning-container border border-warning p-gutter-md flex items-center gap-gutter-sm">
             <span className="material-symbols-outlined text-[20px] text-on-warning-container" aria-hidden="true">
               lock_clock
             </span>
             <p className="font-label text-label-md text-on-warning-container">
-              Contest Mode is active. Help requests are disabled during live contests.
+              {user?.inContest
+                ? `You are currently marked In Contest${user.inContestName ? ` (${user.inContestName})` : ''}. Leave the contest on the Contests page before asking for help.`
+                : 'Contest Mode is active. Help requests are disabled during live contests.'}
             </p>
+          </div>
+        )}
+
+        {prefilledName && (
+          <div className="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-4 py-2.5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+            Selected Problem: <strong>{formData.contestId}{formData.problemIndex} — {prefilledName}</strong>
           </div>
         )}
 
@@ -172,12 +200,32 @@ export default function AskHelpPage() {
                 Cancel
               </Button>
             </Link>
-            <Button type="submit" disabled={loading || contestMode}>
-              {loading ? <Spinner size="sm" /> : contestMode ? 'Contest Mode Active' : 'Route to Mentor'}
+            <Button type="submit" disabled={loading || isBlockedByContest}>
+              {loading
+                ? <Spinner size="sm" />
+                : user?.inContest
+                ? 'Blocked (In Contest)'
+                : contestMode
+                ? 'Contest Mode Active'
+                : 'Route to Mentor'}
             </Button>
           </div>
         </form>
       </div>
     </RouteGuard>
+  );
+}
+
+export default function AskHelpPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] flex items-center justify-center">
+          <Spinner size="lg" />
+        </div>
+      }
+    >
+      <AskHelpContent />
+    </Suspense>
   );
 }

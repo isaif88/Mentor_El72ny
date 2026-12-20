@@ -84,14 +84,30 @@ enum ReassessmentStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
+  id            String   @id @default(cuid())
+  email         String   @unique
+  username      String?  @unique
+  name          String
   passwordHash  String
   role          Role
   isSuspended   Boolean  @default(false)
   emailVerified Boolean  @default(false)
   tokenVersion  Int      @default(0)
+  phone         String?
+  bio           String?
+  university    String?
+  major         String?
+  academicYear  String?
+  city          String?
+  telegram      String?
+  githubUrl     String?
+  linkedinUrl   String?
+  avatar        String?
+  avatarPreset  String?
+  inContest     Boolean  @default(false)
+  inContestId   Int?
+  inContestName String?
+  inContestUpdatedAt DateTime?
   createdAt     DateTime @default(now())
 
   learnerProfile         LearnerProfile?
@@ -116,6 +132,8 @@ model User {
   auditLogs              AuditLog[]
   roleTransitions        RoleTransitionHistory[]
   accountStatusHistory   AccountStatusHistory[]
+  codeReviews            CodeReview[]            @relation("CodeReviewAuthor")
+  codeReviewComments     CodeReviewComment[]     @relation("CodeReviewMentor")
 }
 
 model LearnerProfile {
@@ -566,4 +584,37 @@ model EmailVerificationCode {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+model CodeReview {
+  id           String              @id @default(cuid())
+  authorId     String
+  contestId    Int
+  problemIndex String
+  problemName  String?
+  code         String
+  notes        String?
+  status       String              @default("OPEN")
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  author   User                @relation("CodeReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  comments CodeReviewComment[]
+
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+model CodeReviewComment {
+  id        String   @id @default(cuid())
+  reviewId  String
+  mentorId  String
+  comment   String
+  createdAt DateTime @default(now())
+
+  review CodeReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  mentor User       @relation("CodeReviewMentor", fields: [mentorId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId])
+  @@index([mentorId])
 }

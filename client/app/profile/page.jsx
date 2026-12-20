@@ -150,48 +150,95 @@ export default function ProfilePage() {
     });
   };
 
+  const validateProfileForm = () => {
+    const trimmedName = formData.name.trim();
+    const nameParts = trimmedName.split(/\s+/).filter(Boolean);
+    if (nameParts.length < 2 || nameParts.some((p) => p.length < 2)) {
+      return 'Full name must have at least two names, each at least 2 characters.';
+    }
+
+    const trimmedUsername = formData.username.trim();
+    if (!/^[a-zA-Z0-9_.]{3,30}$/.test(trimmedUsername)) {
+      return 'Username must be 3–30 characters (letters, numbers, underscores, or dots only).';
+    }
+
+    const trimmedPhone = formData.phone.trim();
+    if (trimmedPhone) {
+      const digits = trimmedPhone.replace(/\D/g, '');
+      if (!/^\+?[0-9\s\-()]{8,20}$/.test(trimmedPhone) || digits.length < 8 || digits.length > 15) {
+        return 'Phone number must be 8 to 15 digits (optional + prefix).';
+      }
+    }
+
+    const trimmedTelegram = formData.telegram.trim();
+    if (trimmedTelegram && !/^@?[a-zA-Z0-9_]{5,32}$/.test(trimmedTelegram)) {
+      return 'Telegram handle must be 5 to 32 valid characters (letters, numbers, underscores).';
+    }
+
+    const trimmedGithub = formData.githubUrl.trim();
+    if (trimmedGithub && !/^https?:\/\/(www\.)?github\.com\/.+/i.test(trimmedGithub)) {
+      return 'GitHub URL must start with https://github.com/';
+    }
+
+    const trimmedLinkedin = formData.linkedinUrl.trim();
+    if (trimmedLinkedin && !/^https?:\/\/(www\.)?linkedin\.com\/.+/i.test(trimmedLinkedin)) {
+      return 'LinkedIn URL must start with https://www.linkedin.com/';
+    }
+
+    if (formData.bio && formData.bio.trim().length > 500) {
+      return 'Bio must not exceed 500 characters.';
+    }
+
+    return null;
+  };
+
   const handleSaveProfile = async (e) => {
     e.preventDefault();
+    const validationErr = validateProfileForm();
+    if (validationErr) {
+      showToast(validationErr, 'error');
+      return;
+    }
+
     setSaving(true);
     try {
-      const updatedPayload = {
-        ...user,
-        name: formData.name.trim() || user?.name,
-        username: formData.username.trim(),
-        email: formData.email.trim(),
-        bio: formData.bio,
-        university: formData.university,
-        major: formData.major,
+      const payload = {
+        name: formData.name.trim(),
+        username: formData.username.trim().toLowerCase(),
+        bio: formData.bio.trim() || null,
+        university: formData.university.trim() || null,
+        major: formData.major.trim() || null,
         academicYear: formData.academicYear,
-        city: formData.city,
-        phone: formData.phone,
-        telegram: formData.telegram,
-        githubUrl: formData.githubUrl,
-        linkedinUrl: formData.linkedinUrl,
-        avatar: formData.avatar,
-        avatarPreset: formData.avatarPreset,
-        preferredLanguage: formData.preferredLanguage,
-        goal: formData.goal,
-        level: formData.level,
+        city: formData.city.trim() || null,
+        phone: formData.phone.trim() || null,
+        telegram: formData.telegram.trim() || null,
+        githubUrl: formData.githubUrl.trim() || null,
+        linkedinUrl: formData.linkedinUrl.trim() || null,
+        avatar: formData.avatar || null,
+        avatarPreset: formData.avatarPreset || 'teal',
+        ...(user?.role === 'LEARNER'
+          ? {
+              preferredLanguage: formData.preferredLanguage,
+              goal: formData.goal,
+              level: formData.level,
+            }
+          : {}),
+      };
+
+      const res = await api.patch('/users/me/profile', payload);
+      const mergedUser = {
+        ...user,
+        ...(res?.user || payload),
+        ...(res?.profile || {}),
         favoriteTopics: formData.favoriteTopics,
         notifications: formData.notifications,
         privacy: formData.privacy,
-        profile: {
-          ...(user?.profile || {}),
-          preferredLanguage: formData.preferredLanguage,
-          goal: formData.goal,
-          level: formData.level,
-        },
       };
-
-      try {
-        await api.patch('/users/me/profile', updatedPayload);
-      } catch (_) {
-        // Fallback smoothly in frontend-only mode
-      }
-
-      updateUser(updatedPayload);
+      updateUser(mergedUser);
       showToast('Profile settings saved successfully!');
+    } catch (err) {
+      const detailMsg = Array.isArray(err?.details) && err.details[0]?.message;
+      showToast(detailMsg || err?.message || 'Failed to save profile settings.', 'error');
     } finally {
       setSaving(false);
     }
@@ -231,16 +278,14 @@ export default function ProfilePage() {
 
   const dashboardHref =
     user?.role === 'MENTOR'
-      ? '/mentor-requests'
-      : user?.role === 'ADMIN'
-      ? '/admin'
+      ? '/mentor-dashboard'
       : '/dashboard';
 
   const selectClass =
     'rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:outline-none';
 
   return (
-    <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
+    <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
       <div className="max-w-5xl w-full mx-auto px-gutter-lg py-10 space-y-6">
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -433,18 +478,19 @@ export default function ProfilePage() {
                     required
                   />
                   <Input
-                    label="Username"
+                    label="Username (unique)"
                     type="text"
                     value={formData.username}
                     onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                     placeholder="youssef_batu"
+                    required
                   />
                   <Input
                     label="Email Address"
                     type="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="you@batu.edu.eg"
+                    disabled
+                    readOnly
                   />
                   <Input
                     label="Phone / WhatsApp"

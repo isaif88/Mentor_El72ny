@@ -12,12 +12,6 @@ import { Spinner } from '../../components/Spinner.jsx';
 import { GoogleSignInButton } from '../../components/GoogleSignInButton.jsx';
 import { EmailVerificationCard } from '../../components/EmailVerificationCard.jsx';
 
-const DEMO_ACCOUNTS = [
-  { label: 'Learner', email: 'learner@test.com', password: 'password123', icon: 'school' },
-  { label: 'Mentor', email: 'mentor@test.com', password: 'password123', icon: 'psychology' },
-  { label: 'Committee', email: 'admin@test.com', password: 'password123', icon: 'shield_person' },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const { user, loading: authLoading, login } = useAuth();
@@ -33,7 +27,7 @@ export default function LoginPage() {
     if (response.user.role === 'LEARNER') {
       router.replace('/dashboard');
     } else if (response.user.role === 'MENTOR') {
-      router.replace('/mentor-requests');
+      router.replace('/mentor-dashboard');
     } else if (response.user.role === 'ADMIN') {
       router.replace('/admin');
     }
@@ -42,7 +36,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (!authLoading && user) {
       if (user.role === 'LEARNER') router.replace('/dashboard');
-      else if (user.role === 'MENTOR') router.replace('/mentor-requests');
+      else if (user.role === 'MENTOR') router.replace('/mentor-dashboard');
       else if (user.role === 'ADMIN') router.replace('/admin');
       else router.replace('/');
     }
@@ -145,31 +139,6 @@ export default function LoginPage() {
           onError={setError}
           onVerificationRequired={(email) => setPendingVerificationEmail(email)}
         />
-
-        <div className="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Quick Demo Sign-In
-          </span>
-          <div className="grid grid-cols-3 gap-gutter-sm">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.label}
-                type="button"
-                disabled={loading}
-                onClick={() => {
-                  setFormData({ email: acc.email, password: acc.password });
-                  performLogin({ email: acc.email, password: acc.password });
-                }}
-                className="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">
-                  {acc.icon}
-                </span>
-                <span className="font-label text-label-sm">{acc.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
           </>
         )}
       </div>

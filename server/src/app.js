@@ -16,6 +16,8 @@ import codeforcesRoutes from './routes/codeforces.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import inboxRoutes from './routes/inbox.routes.js';
 import assessmentRoutes from './routes/assessment.routes.js';
+import userRoutes from './routes/user.routes.js';
+import codeReviewRoutes from './routes/codeReview.routes.js';
 
 const app = express();
 
@@ -76,6 +78,8 @@ app.use('/api/codeforces', codeforcesRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/conversations', inboxRoutes);
 app.use('/api/assessments', assessmentRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/code-reviews', codeReviewRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

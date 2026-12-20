@@ -3,11 +3,13 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { api, ApiError } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { Button } from '../../components/Button.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 import { ErrorMessage } from '../../components/ErrorMessage.jsx';
 
 export default function AssessmentPage() {
+  const { login } = useAuth();
   const [assessments, setAssessments] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
   const [motivation, setMotivation] = useState('');
@@ -147,7 +149,10 @@ export default function AssessmentPage() {
       };
       const res = await api.post(`/assessments/attempts/${attempt.id}/submit`, payload);
       stopStreams();
-      setResult(res.attempt);
+      if (res.upgradedToMentor && res.token && res.user) {
+        login({ user: res.user, profile: res.profile }, res.token);
+      }
+      setResult({ ...res.attempt, upgradedToMentor: Boolean(res.upgradedToMentor) });
     } catch (err) {
       setError(err instanceof ApiError ? err : { message: 'Failed to submit assessment.' });
     } finally {
@@ -160,7 +165,7 @@ export default function AssessmentPage() {
   const answeredCount = questions.filter((q) => Boolean(answers[q.id])).length;
 
   return (
-    <RouteGuard allowedRoles={['LEARNER']}>
+    <RouteGuard allowedRoles={result?.upgradedToMentor ? ['LEARNER', 'MENTOR'] : ['LEARNER']}>
       <div className="max-w-4xl w-full mx-auto px-gutter-lg py-section animate-fade-up">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -217,13 +222,13 @@ export default function AssessmentPage() {
 
             <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
               {result.passed
-                ? 'Your mentor application has been updated to ASSESSMENT_PASSED and is now awaiting final approval from the BATU ICPC Committee.'
+                ? 'Your account has been upgraded to MENTOR! You can now access the Mentor Dashboard, Review Queue, and Code Review.'
                 : 'You can keep practicing on Codeforces and apply again once ready.'}
             </p>
 
             <div className="flex flex-wrap gap-3">
-              <Link href="/dashboard">
-                <Button>Back to Dashboard</Button>
+              <Link href={result.passed ? '/mentor-dashboard' : '/dashboard'}>
+                <Button>{result.passed ? 'Open Mentor Dashboard' : 'Back to Dashboard'}</Button>
               </Link>
               {!result.passed && (
                 <Button

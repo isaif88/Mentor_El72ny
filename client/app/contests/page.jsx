@@ -10,11 +10,12 @@ import { RouteGuard } from '../../components/RouteGuard.jsx';
 const SAVED_CONTESTS_KEY = 'el72ny_bookmarked_contests';
 
 export default function ContestsPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, updateUser } = useAuth();
   const [filter, setFilter] = useState('all');
   const [contests, setContests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
+  const [contestSaving, setContestSaving] = useState(false);
 
   useEffect(() => {
     try {
@@ -45,29 +46,82 @@ export default function ContestsPage() {
     fetchContests();
   }, [authLoading, user]);
 
-  const toggleBookmark = (id) => {
+  const toggleBookmark = async (contest) => {
+    const isAlready = bookmarkedIds.includes(contest.id);
     setBookmarkedIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      const next = isAlready ? prev.filter((item) => item !== contest.id) : [...prev, contest.id];
       try {
         localStorage.setItem(SAVED_CONTESTS_KEY, JSON.stringify(next));
       } catch {}
       return next;
     });
+
+    if (!isAlready && user?.role === 'LEARNER') {
+      try {
+        await api.post('/learners/me/saved-problems', {
+          title: `Contest: ${contest.name}`,
+          url: contest.url,
+          topic: 'contest',
+          status: 'SAVED',
+          notes: `Bookmarked Codeforces Round #${contest.id}`,
+        });
+      } catch {
+        // ignore duplicate or offline sync failure
+      }
+    }
+  };
+
+  const handleSetInContest = async (inContest, contest = null) => {
+    setContestSaving(true);
+    try {
+      const res = await api.post('/codeforces/contest-status', {
+        inContest,
+        contestId: contest?.id || null,
+        contestName: contest?.name || null,
+      });
+      updateUser({
+        ...user,
+        inContest: Boolean(res.inContest),
+        inContestId: res.inContestId || null,
+        inContestName: res.inContestName || null,
+      });
+    } catch {
+      // ignore
+    } finally {
+      setContestSaving(false);
+    }
   };
 
   const filteredContests =
     filter === 'all' ? contests : contests.filter((c) => c.status === filter);
 
   return (
-    <RouteGuard allowedRoles={['LEARNER', 'MENTOR', 'ADMIN']}>
+    <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
       <div className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-section animate-fade-up">
-        <div className="mb-8 text-left">
-          <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-2">
-            Contests
-          </h1>
-          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Live &amp; upcoming Codeforces rounds synced directly from Codeforces
-          </p>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 text-left">
+          <div>
+            <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-2">
+              Contests
+            </h1>
+            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Live &amp; upcoming Codeforces rounds synced directly from Codeforces
+            </p>
+          </div>
+          {user?.inContest && (
+            <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300">
+              <span className="font-label text-label-md">
+                Status: In Contest {user.inContestName ? `(${user.inContestName})` : ''}
+              </span>
+              <button
+                type="button"
+                disabled={contestSaving}
+                onClick={() => handleSetInContest(false)}
+                className="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-label text-label-sm cursor-pointer"
+              >
+                Leave Contest
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="mb-6 flex flex-wrap gap-3">
@@ -135,22 +189,27 @@ export default function ContestsPage() {
                     href={contest.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => {
+                      if (contest.status === 'live') {
+                        handleSetInContest(true, contest);
+                      }
+                    }}
                     className="flex-1 text-center px-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary transition-colors"
                   >
-                    Open on Codeforces
+                    {contest.status === 'live' ? 'Enter Contest on CF' : 'Open on Codeforces'}
                   </a>
                   {contest.status === 'upcoming' && (
                     <button
                       type="button"
-                      onClick={() => toggleBookmark(contest.id)}
-                      title="Saved in this browser only"
+                      onClick={() => toggleBookmark(contest)}
+                      title="Bookmark & sync to Saved Problems"
                       className={`px-3 py-2 rounded-xl font-label text-label-sm transition-colors cursor-pointer ${
                         bookmarkedIds.includes(contest.id)
                           ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
                           : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
                       }`}
                     >
-                      {bookmarkedIds.includes(contest.id) ? 'Saved Locally ✓' : 'Bookmark Locally'}
+                      {bookmarkedIds.includes(contest.id) ? 'Saved ✓' : 'Bookmark Locally'}
                     </button>
                   )}
                 </div>

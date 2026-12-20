@@ -13,6 +13,7 @@ import {
   scheduleReassessmentSchema,
   setContestModeSchema,
   topicPrerequisiteSchema,
+  updatePassingScoreSchema,
   updateUserStatusSchema,
 } from '../validators/admin.validator.js';
 import { createAssessmentSchema } from '../validators/assessment.validator.js';
@@ -53,6 +54,18 @@ router.patch(
   '/users/:id/status',
   validate({ params: mentorIdParamsSchema, body: updateUserStatusSchema }),
   adminController.updateUserStatus
+);
+
+router.delete(
+  '/users/:id',
+  validate({ params: mentorIdParamsSchema }),
+  adminController.deleteUser
+);
+
+router.patch(
+  '/assessments/:id/passing-score',
+  validate({ params: mentorIdParamsSchema, body: updatePassingScoreSchema }),
+  adminController.updateAssessmentPassingScore
 );
 
 router.post(

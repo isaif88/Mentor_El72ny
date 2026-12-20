@@ -81,13 +81,17 @@ export function Navbar() {
     { href: '/assessment', label: 'Become Mentor' },
   ];
 
-  const codeforcesLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/contests', label: 'Contests' },
-    { href: '/problemset', label: 'Problemset' },
-  ];
+  const codeforcesLinks =
+    user?.role === 'ADMIN'
+      ? [{ href: '/', label: 'Home' }]
+      : [
+          { href: '/', label: 'Home' },
+          { href: '/contests', label: 'Contests' },
+          { href: '/problemset', label: 'Problemset' },
+        ];
 
   const mentorLinks = [
+    { href: '/mentor-dashboard', label: 'Dashboard' },
     { href: '/mentor-inbox', label: 'Inbox' },
     { href: '/my-learners', label: 'My Learners' },
     { href: '/mentor-requests', label: 'Workspace' },
@@ -97,7 +101,7 @@ export function Navbar() {
   ];
 
   const adminLinks = [
-    { href: '/admin', label: 'Admin' },
+    { href: '/admin', label: 'Admin Console' },
   ];
 
   const activeLinks =
@@ -113,14 +117,17 @@ export function Navbar() {
     <header className="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change">
       <div className="w-full mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md px-gutter-lg">
         <div className="flex items-center gap-gutter-sm shrink-0">
-          <Link href="/" className="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer">
-            <span className="inline-flex items-end gap-0.5 px-1.5 py-1 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant" aria-hidden="true">
-              <span className="w-1.5 h-3.5 rounded-[2px] bg-[#F9B916]" />
-              <span className="w-1.5 h-5 rounded-[2px] bg-[#1F8ACB]" />
-              <span className="w-1.5 h-2.5 rounded-[2px] bg-[#CA2129]" />
+          <Link href="/" className="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer group">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#1E293B] border border-[#1F8ACB]/40 shadow-sm group-hover:scale-105 transition-transform" aria-hidden="true">
+              <svg viewBox="0 0 100 100" className="w-6 h-6">
+                <rect x="16" y="42" width="16" height="38" rx="6" fill="#F9B916" />
+                <rect x="42" y="20" width="16" height="60" rx="6" fill="#1F8ACB" />
+                <rect x="68" y="34" width="16" height="46" rx="6" fill="#CA2129" />
+                <circle cx="76" cy="20" r="6" fill="#F9B916" />
+              </svg>
             </span>
             <span className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
-              Mentor El72ny
+              Mentor <span className="text-[#1F8ACB] dark:text-[#3898EC]">El72ny</span>
             </span>
           </Link>
         </div>
@@ -174,37 +181,57 @@ export function Navbar() {
                       getInitials(user.name)
                     )}
                   </div>
+                  <div className="hidden sm:flex items-center gap-1.5">
+                    <span className="font-label text-label-md max-w-[110px] truncate">
+                      {user.name}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-code text-[10px] font-semibold uppercase">
+                      {user.role}
+                    </span>
+                  </div>
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     {profileOpen ? 'expand_less' : 'expand_more'}
                   </span>
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-xl shadow-lg overflow-hidden z-50">
+                  <div className="absolute right-0 top-full mt-2 w-60 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-xl shadow-lg overflow-hidden z-50">
                     <div className="p-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
-                      <p className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
-                        {user.name}
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+                          {user.name}
+                        </p>
+                        <span className="px-1.5 py-0.5 rounded bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-code text-[10px] font-semibold uppercase shrink-0">
+                          {user.role}
+                        </span>
+                      </div>
                       <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                        {user.cfHandle || user.email}
+                        {user.username ? `@${user.username}` : user.cfHandle || user.email}
                       </p>
+                      {user.inContest && (
+                        <span className="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-label text-[10px]">
+                          In Contest
+                        </span>
+                      )}
                     </div>
                     <Link
-                      href={user.role === 'MENTOR' ? '/mentor-requests' : user.role === 'ADMIN' ? '/admin' : '/dashboard'}
+                      href={user.role === 'MENTOR' ? '/mentor-dashboard' : user.role === 'ADMIN' ? '/admin' : '/dashboard'}
                       onClick={() => setProfileOpen(false)}
                       className="flex items-center gap-2 px-4 py-2.5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
                     >
                       <span className="material-symbols-outlined text-[18px]">dashboard</span>
                       Dashboard
                     </Link>
-                    <Link
-                      href="/profile"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2.5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">manage_accounts</span>
-                      Profile &amp; Settings
-                    </Link>
+                    {user.role !== 'ADMIN' && (
+                      <Link
+                        href="/profile"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2.5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">manage_accounts</span>
+                        Profile &amp; Settings
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={handleLogout}
