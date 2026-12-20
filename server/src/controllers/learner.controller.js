@@ -4,6 +4,7 @@ import * as analyticsService from '../services/analytics.service.js';
 import * as learningPathService from '../services/learningPath.service.js';
 import * as savedProblemService from '../services/savedProblem.service.js';
 import * as skillProfileService from '../services/analysis/skillProfile.js';
+import * as recommendedMentorsService from '../services/recommendedMentors.service.js';
 
 export async function updateMyProfile(req, res, next) {
   try {
@@ -52,6 +53,15 @@ export async function getMyAnalytics(req, res, next) {
   try {
     const result = await analyticsService.getLearnerAnalytics(req.user.id);
     return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getMyRecommendedMentors(req, res, next) {
+  try {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 5, 1), 20);
+    return res.json(await recommendedMentorsService.getRecommendedMentors(req.user.id, limit));
   } catch (err) {
     return next(err);
   }
