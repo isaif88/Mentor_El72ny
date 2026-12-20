@@ -10,7 +10,7 @@ export const metadata = {
   title: 'Mentor El72ny — Competitive Programming Mentorship for BATU ICPC',
   description: 'Competitive programming mentorship for BATU ICPC',
   icons: {
-    icon: '/icon.svg',
+    icon: '/icon.png',
   },
 };
 

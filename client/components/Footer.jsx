@@ -17,9 +17,11 @@ export function Footer() {
           {/* Brand */}
           <div className="flex flex-col gap-2">
             <Link href="/" className="inline-flex items-center gap-2.5 w-fit">
-              <span className="w-9 h-9 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-title-lg shadow-sm">
-                M
-              </span>
+              <img
+                src="/logo.png"
+                alt="Mentor El72ny Logo"
+                className="h-9 w-auto object-contain"
+              />
               <div className="flex flex-col">
                 <span className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface leading-tight">
                   Mentor El72ny

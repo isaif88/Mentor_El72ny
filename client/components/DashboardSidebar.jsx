@@ -93,9 +93,11 @@ export default function DashboardSidebar() {
             title="Back to Home"
             className="flex items-center gap-2.5 group min-w-0"
           >
-            <span className="w-9 h-9 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-title-lg shrink-0 shadow-sm group-hover:opacity-90 transition-opacity">
-              M
-            </span>
+            <img
+              src="/logo.png"
+              alt="Mentor El72ny Logo"
+              className={collapsed ? 'h-7 w-auto object-contain mx-auto' : 'h-8 w-auto object-contain shrink-0 group-hover:opacity-90 transition-opacity'}
+            />
             {!collapsed && (
               <div className="flex flex-col min-w-0">
                 <span className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate leading-tight">

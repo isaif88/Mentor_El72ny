@@ -118,14 +118,11 @@ export function Navbar() {
       <div className="w-full mx-auto min-h-[64px] flex items-center justify-between gap-gutter-md px-gutter-lg">
         <div className="flex items-center gap-gutter-sm shrink-0">
           <Link href="/" className="flex items-center gap-gutter-sm text-light-on-surface dark:text-dark-on-surface cursor-pointer group">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#1E293B] border border-[#1F8ACB]/40 shadow-sm group-hover:scale-105 transition-transform" aria-hidden="true">
-              <svg viewBox="0 0 100 100" className="w-6 h-6">
-                <rect x="16" y="42" width="16" height="38" rx="6" fill="#F9B916" />
-                <rect x="42" y="20" width="16" height="60" rx="6" fill="#1F8ACB" />
-                <rect x="68" y="34" width="16" height="46" rx="6" fill="#CA2129" />
-                <circle cx="76" cy="20" r="6" fill="#F9B916" />
-              </svg>
-            </span>
+            <img
+              src="/logo.png"
+              alt="Mentor El72ny Logo"
+              className="h-9 w-auto object-contain group-hover:scale-105 transition-transform"
+            />
             <span className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
               Mentor <span className="text-[#1F8ACB] dark:text-[#3898EC]">El72ny</span>
             </span>
