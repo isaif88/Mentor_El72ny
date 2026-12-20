@@ -178,14 +178,6 @@ export function Navbar() {
                       getInitials(user.name)
                     )}
                   </div>
-                  <div className="hidden sm:flex items-center gap-1.5">
-                    <span className="font-label text-label-md max-w-[110px] truncate">
-                      {user.name}
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-code text-[10px] font-semibold uppercase">
-                      {user.role}
-                    </span>
-                  </div>
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     {profileOpen ? 'expand_less' : 'expand_more'}
                   </span>
