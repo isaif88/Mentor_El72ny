@@ -26,6 +26,7 @@ export default function AssessmentPage() {
   const [answers, setAnswers] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const [remainingSeconds, setRemainingSeconds] = useState(null);
 
   const cameraStreamRef = useRef(null);
   const screenStreamRef = useRef(null);
@@ -55,6 +56,21 @@ export default function AssessmentPage() {
     loadAssessments();
     return () => stopStreams();
   }, []);
+
+  useEffect(() => {
+    if (!attempt || result || remainingSeconds === null || remainingSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setRemainingSeconds((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [attempt, result, remainingSeconds]);
+
+  const formatTimer = (secs) => {
+    if (secs === null || secs === undefined) return '';
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
   const startAssessment = async () => {
     setError(null);
@@ -106,7 +122,6 @@ export default function AssessmentPage() {
         return;
       }
 
-      // Create/ensure mentor application exists (ignore 409 if already applied)
       try {
         await api.post('/assessments/apply', { motivation: motivation.trim() });
       } catch (applyErr) {
@@ -122,6 +137,7 @@ export default function AssessmentPage() {
 
       setAttempt(startRes.attempt);
       setActiveAssessment(startRes.assessment);
+      setRemainingSeconds((startRes.assessment?.timeLimitMinutes || 40) * 60);
       setCurrentIndex(0);
       setAnswers({});
     } catch (err) {
@@ -180,7 +196,7 @@ export default function AssessmentPage() {
                 ? 'Assessment completed and graded'
                 : attempt
                 ? 'Answer all questions carefully. Proctoring is active.'
-                : 'Grant camera & screen permissions and pass the assessment to qualify for Committee review.'}
+                : 'Grant camera & screen permissions and pass the assessment to automatically upgrade your account to an approved Mentor.'}
             </p>
           </div>
 
@@ -190,6 +206,11 @@ export default function AssessmentPage() {
               <span className="material-symbols-outlined text-[18px]">videocam</span>
               <span className="material-symbols-outlined text-[18px]">screen_share</span>
               <span className="font-label text-label-sm">Proctoring Active</span>
+              {remainingSeconds !== null && (
+                <span className="ml-1 pl-2 border-l border-current/25 font-code text-code-sm font-semibold">
+                  {formatTimer(remainingSeconds)}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -215,7 +236,7 @@ export default function AssessmentPage() {
                   {result.passed ? 'Congratulations! You Passed' : 'Assessment Not Passed'}
                 </h2>
                 <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Your Score: <strong className="font-code">{result.score}%</strong> (Passing score: {activeAssessment?.passingScore ?? 60}%)
+                  Your Score: <strong className="font-code">{result.score}%</strong> (Passing score: {activeAssessment?.passingScore ?? 70}%)
                 </p>
               </div>
             </div>
@@ -263,7 +284,7 @@ export default function AssessmentPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary">quiz</span>
-                  <span>{assessments[0]?._count?.questions || 5} questions · Passing score {assessments[0]?.passingScore || 60}%</span>
+                  <span>{assessments[0]?._count?.questions || 15} questions · {assessments[0]?.timeLimitMinutes || 40} min · Passing score {assessments[0]?.passingScore || 70}%</span>
                 </li>
               </ul>
             </div>
@@ -314,7 +335,7 @@ export default function AssessmentPage() {
           </div>
         ) : (
           <div className="mt-4 space-y-6 animate-fade-up">
-            {/* Progress Bar & Question Pills */}
+
             <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
               <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                 Question {currentIndex + 1} of {questions.length} · Answered {answeredCount}/{questions.length}

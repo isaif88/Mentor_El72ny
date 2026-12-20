@@ -8,7 +8,6 @@ export function InteractivePieChart({ topicData = [], verdictData = [] }) {
   const [mode, setMode] = useState('topics');
   const [hoveredIndex, setHoveredIndex] = useState(null);
 
-  // Use real data or fallback to empty arrays
   const topicDistribution = topicData.map((item, idx) => ({
     label: item.name,
     value: item.solvedCount || 0,
@@ -24,7 +23,6 @@ export function InteractivePieChart({ topicData = [], verdictData = [] }) {
   const dataset = mode === 'topics' ? topicDistribution : verdictDistribution;
   const total = dataset.reduce((sum, item) => sum + item.value, 0);
 
-  // Show empty state if no data
   if (total === 0) {
     return (
       <div className="p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-center items-center gap-4 h-64">
@@ -103,7 +101,7 @@ export function InteractivePieChart({ topicData = [], verdictData = [] }) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-6">
-        {/* SVG Donut / Pie Chart */}
+
         <div className="sm:col-span-5 flex items-center justify-center">
           <div className="relative w-48 h-48">
             <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
@@ -140,7 +138,6 @@ export function InteractivePieChart({ topicData = [], verdictData = [] }) {
               })}
             </svg>
 
-            {/* Center Label */}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
               <span className="font-headline text-2xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">
                 {activeItem ? activeItem.value : total}
@@ -152,7 +149,6 @@ export function InteractivePieChart({ topicData = [], verdictData = [] }) {
           </div>
         </div>
 
-        {/* Interactive Legend */}
         <div className="sm:col-span-7 flex flex-col gap-2">
           {segments.map((seg) => {
             const isHovered = hoveredIndex === seg.idx;
@@ -227,7 +223,6 @@ export function WeeklyActivityChart({ cfRating = null, weeklyData = [], streak =
         )}
       </div>
 
-      {/* Bar Chart */}
       <div className="grid grid-cols-7 gap-3 items-end h-40 pt-4">
         {weeklyData.length > 0 ? weeklyData.map((d) => {
           const solvedHeight = Math.round(((d.solved || 0) / maxDayTotal) * 100);
@@ -261,7 +256,6 @@ export function WeeklyActivityChart({ cfRating = null, weeklyData = [], streak =
         )}
       </div>
 
-      {/* Legend + Next Rank Progress */}
       <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
         <div className="flex items-center justify-between text-body-sm">
           <div className="flex items-center gap-4">

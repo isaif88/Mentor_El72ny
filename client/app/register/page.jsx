@@ -17,6 +17,7 @@ export default function RegisterPage() {
   const { user, loading: authLoading, login } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
+    username: '',
     email: '',
     password: '',
     role: 'LEARNER',
@@ -44,14 +45,18 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const response = await api.post('/auth/register', formData);
+      const payload = {
+        ...formData,
+        ...(formData.username.trim() ? { username: formData.username.trim().toLowerCase() } : {}),
+      };
+      if (!formData.username.trim()) delete payload.username;
+      const response = await api.post('/auth/register', payload);
       if (response?.requiresVerification) {
         setPendingVerificationEmail(response.email || formData.email);
         return;
       }
       login(response.user, response.token);
 
-      // All users go to link-handle first to connect Codeforces
       router.replace('/link-handle');
     } catch (err) {
       if (err instanceof ApiError) {
@@ -97,6 +102,19 @@ export default function RegisterPage() {
             placeholder="Youssef Tarek"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            required
+          />
+
+          <Input
+            label="Username (unique)"
+            type="text"
+            placeholder="youssef_batu"
+            value={formData.username}
+            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+            minLength={3}
+            maxLength={30}
+            pattern="[a-zA-Z0-9_.]+"
+            title="3–30 characters: letters, numbers, underscores, and dots only"
             required
           />
 

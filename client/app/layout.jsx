@@ -10,8 +10,18 @@ export const metadata = {
   title: 'Mentor El72ny — Competitive Programming Mentorship for BATU ICPC',
   description: 'Competitive programming mentorship for BATU ICPC',
   icons: {
-    icon: '/icon.png',
+    icon: [
+      { url: '/favicon.png?v=2', type: 'image/png', sizes: '256x256' },
+      { url: '/icon.png?v=2', type: 'image/png', sizes: '256x256' },
+    ],
+    shortcut: '/favicon.png?v=2',
+    apple: '/favicon.png?v=2',
   },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
 };
 
 const themeInitScript = `

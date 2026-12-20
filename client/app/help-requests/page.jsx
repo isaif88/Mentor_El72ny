@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useContestMode } from '../../context/ContestModeContext.jsx';
 import { Button } from '../../components/Button.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
@@ -31,6 +33,9 @@ const FILTERS = [
 ];
 
 export default function HelpRequestsPage() {
+  const { user } = useAuth();
+  const { contestMode } = useContestMode();
+  const helpBlocked = contestMode || Boolean(user?.inContest);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
@@ -51,7 +56,7 @@ export default function HelpRequestsPage() {
       const response = await api.get(query ? `/help-requests?${query}` : '/help-requests');
       setRequests(response.items || []);
     } catch (err) {
-      // Backend not available yet - show empty state instead of error
+
       setRequests([]);
     } finally {
       setLoading(false);
@@ -70,12 +75,19 @@ export default function HelpRequestsPage() {
               Track mentor reviews, reveal progressive Hint Ladder steps, and mark problems upsolved.
             </p>
           </div>
-          <Link href="/ask-help">
-            <Button>
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-              <span>New Request</span>
+          {helpBlocked ? (
+            <Button disabled title={user?.inContest ? 'Blocked while in contest' : 'Blocked during Contest Mode'}>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+              <span>{user?.inContest ? 'In Contest' : 'Contest Mode'}</span>
             </Button>
-          </Link>
+          ) : (
+            <Link href="/ask-help">
+              <Button>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span>New Request</span>
+              </Button>
+            </Link>
+          )}
         </section>
 
         <div className="flex flex-wrap gap-2">
@@ -113,9 +125,13 @@ export default function HelpRequestsPage() {
               title="No requests found"
               description="You haven't submitted any help requests matching this filter yet."
               action={
-                <Link href="/ask-help">
-                  <Button>Ask for Help</Button>
-                </Link>
+                helpBlocked ? (
+                  <Button disabled>Ask for Help ({user?.inContest ? 'In Contest' : 'Contest Mode'})</Button>
+                ) : (
+                  <Link href="/ask-help">
+                    <Button>Ask for Help</Button>
+                  </Link>
+                )
               }
             />
           </div>

@@ -214,7 +214,7 @@ export async function submitAssessment(userId, attemptId, { answers }) {
       if (currentUser && currentUser.role === 'LEARNER') {
         await tx.user.update({
           where: { id: userId },
-          data: { role: 'MENTOR' },
+          data: { role: 'MENTOR', tokenVersion: { increment: 1 } },
         });
 
         const cfHandle = pendingApp?.cfHandle || currentUser.learnerProfile?.cfHandle || null;
@@ -243,6 +243,14 @@ export async function submitAssessment(userId, attemptId, { answers }) {
             fromRole: 'LEARNER',
             toRole: 'MENTOR',
             reason: 'Passed mentor qualification assessment',
+          },
+        });
+
+        await tx.notification.create({
+          data: {
+            userId,
+            type: 'ROLE_PROMOTED',
+            message: 'Congratulations! You passed the mentor assessment and your account is now an approved Mentor.',
           },
         });
       }

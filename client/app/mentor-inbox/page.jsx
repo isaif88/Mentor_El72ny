@@ -124,25 +124,38 @@ export default function MentorInboxPage() {
 
         {requests.length > 0 ? (
           <div className="space-y-3">
-            {requests.map((request) => (
+            {requests.map((request) => {
+              const isActionable = request.status === 'OPEN' || request.status === 'ASSIGNED';
+              const tags = request.problem?.tags || request.tags || [];
+              return (
               <Link
                 key={request.id}
                 href={`/workspace/${request.id}`}
                 className={`block p-4 bg-light-surface dark:bg-dark-surface rounded-xl border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors ${
-                  !request.read ? 'border-l-4 border-l-light-primary dark:border-l-dark-primary' : ''
+                  isActionable ? 'border-l-4 border-l-light-primary dark:border-l-dark-primary' : ''
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md">
-                      {request.learner.name[0]}
+                      {(request.learner?.name || 'L')[0].toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                        {request.learner.name}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                          {request.learner?.name || 'Learner'}
+                        </p>
+                        {request.learner?.inContest && (
+                          <span
+                            title={request.learner.inContestName || 'Currently in a live contest'}
+                            className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-label text-[10px] font-semibold"
+                          >
+                            In Contest
+                          </span>
+                        )}
+                      </div>
                       <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        {request.learner.cfHandle}
+                        {request.learner?.cfHandle || 'Unlinked'}
                       </p>
                     </div>
                   </div>
@@ -175,16 +188,17 @@ export default function MentorInboxPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    {new Date(request.createdAt).toLocaleDateString()} · {request.tags?.join(', ') || 'No tags'}
+                    {new Date(request.createdAt).toLocaleDateString()} · {tags.join(', ') || 'No tags'}
                   </p>
-                  {!request.read && (
+                  {isActionable && (
                     <span className="px-2 py-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">
-                      New
+                      Action Needed
                     </span>
                   )}
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <EmptyState

@@ -42,7 +42,6 @@ for (const origin of rawOrigins) {
       allowedOrigins.add(`${u.protocol}//www.${u.hostname}${u.port ? `:${u.port}` : ''}`);
     }
   } catch {
-    // ignore malformed origin
   }
 }
 
@@ -58,6 +57,7 @@ app.use(
     credentials: true,
   })
 );
+app.use('/api/users/me/profile', express.json({ limit: '4mb' }));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', generalLimiter);
 

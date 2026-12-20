@@ -1,21 +1,8 @@
-// Pure function: no database, no network.
-//
-// Submissions are grouped by problem. For each problem:
-//   weight = problem rating (800 when unrated)
-//   solved = at least one submission has verdict OK
-//   failed attempts = submissions with any other final verdict
-// For each tag:
-//   earned = sum over solved problems of  weight / (1 + 0.2 * failed attempts)
-//   total  = sum of weight over all attempted problems
-//   score  = round(100 * earned / total)
-// solvedCount / failedCount count PROBLEMS (solved / attempted but not solved).
-
 const DEFAULT_RATING = 800;
 const FAIL_PENALTY = 0.2;
-// Not evidence of weakness: still judging, or a compile error (also used by verification).
+
 const IGNORED_VERDICTS = new Set(['TESTING', 'COMPILATION_ERROR', 'SKIPPED']);
 
-// Fewer attempted problems than this is not enough to judge a topic.
 export const MIN_PROBLEMS = 3;
 
 export function strengthOf(score, attempted) {

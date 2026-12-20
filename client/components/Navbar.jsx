@@ -37,7 +37,6 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Hide navbar on dashboard pages - after hooks to satisfy Rules of Hooks
   const isDashboard = pathname?.startsWith('/dashboard');
   if (isDashboard) return null;
 
@@ -100,9 +99,7 @@ export function Navbar() {
     { href: '/code-visualization', label: 'Code Visualization' },
   ];
 
-  const adminLinks = [
-    { href: '/admin', label: 'Admin Console' },
-  ];
+  const adminLinks = [];
 
   const activeLinks =
     user?.role === 'LEARNER'
@@ -121,7 +118,7 @@ export function Navbar() {
             <img
               src="/logo.png"
               alt="Mentor El72ny Logo"
-              className="h-9 w-auto object-contain group-hover:scale-105 transition-transform"
+              className="h-7 w-auto object-contain group-hover:scale-105 transition-transform"
             />
             <span className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
               Mentor <span className="text-[#1F8ACB] dark:text-[#3898EC]">El72ny</span>
@@ -164,19 +161,63 @@ export function Navbar() {
           {user ? (
             <>
 
-              {/* Profile Dropdown */}
-              <div className="relative" ref={profileRef}>
+              {user.role === 'ADMIN' ? (
+                <div className="flex items-center gap-gutter-xs">
+                  <Link
+                    href="/admin"
+                    title="Go to Admin Dashboard"
+                    className="flex items-center gap-gutter-sm h-10 px-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
+                  >
+                    <div className="w-8 h-8 rounded-full overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md border-2 border-light-on-surface dark:border-dark-on-surface shrink-0">
+                      {user.avatar ? (
+                        <img src={user.avatar} alt={user.name || 'Avatar'} className="w-full h-full object-cover" />
+                      ) : (
+                        getInitials(user.name)
+                      )}
+                    </div>
+                    <div className="hidden sm:flex items-center gap-1.5 min-w-0 pr-1">
+                      <span className="font-label text-label-md max-w-[110px] truncate">
+                        {user.name}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-code text-[10px] font-semibold uppercase shrink-0">
+                        {user.role}
+                      </span>
+                    </div>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    aria-label="Logout"
+                    title="Logout"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-error dark:hover:border-dark-error text-light-error dark:text-dark-error transition-colors cursor-pointer shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      logout
+                    </span>
+                  </button>
+                </div>
+              ) : (
+
+                <div className="relative" ref={profileRef}>
                 <button
                   type="button"
                   onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-gutter-sm h-8 text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
+                  className="flex items-center gap-gutter-sm h-10 px-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer shrink-0"
                 >
-                  <div className="w-8 h-8 rounded-full overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md">
+                  <div className="w-8 h-8 rounded-full overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-md border-2 border-light-on-surface dark:border-dark-on-surface shrink-0">
                     {user.avatar ? (
                       <img src={user.avatar} alt={user.name || 'Avatar'} className="w-full h-full object-cover" />
                     ) : (
                       getInitials(user.name)
                     )}
+                  </div>
+                  <div className="hidden sm:flex items-center gap-1.5 min-w-0">
+                    <span className="font-label text-label-md max-w-[110px] truncate">
+                      {user.name}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-code text-[10px] font-semibold uppercase shrink-0">
+                      {user.role}
+                    </span>
                   </div>
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     {profileOpen ? 'expand_less' : 'expand_more'}
@@ -198,8 +239,11 @@ export function Navbar() {
                         {user.username ? `@${user.username}` : user.cfHandle || user.email}
                       </p>
                       {user.inContest && (
-                        <span className="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-label text-[10px]">
-                          In Contest
+                        <span
+                          title={user.inContestName || 'Currently participating in a Codeforces contest'}
+                          className="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-label text-[10px]"
+                        >
+                          In Contest{user.inContestName ? `: ${user.inContestName}` : ''}
                         </span>
                       )}
                     </div>
@@ -231,7 +275,8 @@ export function Navbar() {
                     </button>
                   </div>
                 )}
-              </div>
+                </div>
+              )}
             </>
           ) : (
             <div className="hidden md:flex items-center gap-gutter-sm">
@@ -248,7 +293,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="md:hidden inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-12 h-10 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               {mobileOpen ? 'close' : 'menu'}
@@ -300,7 +345,10 @@ export function Navbar() {
                   )}
                 </div>
                 <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                  {user.cfHandle || user.name}
+                  {user.name || user.cfHandle}
+                </span>
+                <span className="px-1.5 py-0.5 rounded bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-code text-[10px] font-semibold uppercase">
+                  {user.role}
                 </span>
               </div>
               <Button variant="outline" size="sm" onClick={handleLogout}>

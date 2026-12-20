@@ -119,12 +119,18 @@ export default function CodeReviewPage() {
                 : 'Inspect learner submissions and leave constructive code review comments.'}
             </p>
           </div>
-          {user?.role === 'LEARNER' && (
-            <Button type="button" onClick={() => setShowModal(true)}>
-              <span className="material-symbols-outlined text-[18px]">add</span>
-              <span>Submit for Review</span>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={fetchReviews}>
+              <span className="material-symbols-outlined text-[18px]">refresh</span>
+              <span>Refresh</span>
             </Button>
-          )}
+            {user?.role === 'LEARNER' && (
+              <Button type="button" onClick={() => setShowModal(true)}>
+                <span className="material-symbols-outlined text-[18px]">add</span>
+                <span>Submit for Review</span>
+              </Button>
+            )}
+          </div>
         </div>
 
         <ErrorMessage error={error} className="mb-6" />
@@ -264,10 +270,17 @@ export default function CodeReviewPage() {
                           className="p-3 bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-xl border border-light-outline-variant dark:border-dark-outline-variant"
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <p className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
-                              {c.mentor?.name || 'Mentor'}
-                              {c.mentor?.cfHandle ? ` (@${c.mentor.cfHandle})` : ''}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
+                                {c.mentor?.name || 'Mentor'}
+                                {c.mentor?.cfHandle ? ` (@${c.mentor.cfHandle})` : ''}
+                              </p>
+                              {c.mentor?.inContest && (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-label text-[10px] font-semibold">
+                                  In Contest
+                                </span>
+                              )}
+                            </div>
                             <span className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                               {new Date(c.createdAt).toLocaleDateString()}
                             </span>

@@ -120,7 +120,17 @@ export default function MentorRequestsPage() {
             <Spinner size="lg" />
           </div>
         ) : error ? (
-          <ErrorMessage error={error} />
+          <div className="space-y-3">
+            <ErrorMessage error={error} />
+            <div className="flex flex-wrap gap-2">
+              <Link href="/mentor-dashboard">
+                <Button variant="outline" size="sm">Open Mentor Dashboard</Button>
+              </Link>
+              <Link href="/link-handle">
+                <Button variant="outline" size="sm">Check Codeforces Verification</Button>
+              </Link>
+            </div>
+          </div>
         ) : requests.length === 0 ? (
           <div className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg">
             <EmptyState
@@ -173,9 +183,19 @@ export default function MentorRequestsPage() {
                     </td>
                     <td className="px-gutter-md py-gutter-sm">
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
-                          {request.learner.name}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                            {request.learner.name}
+                          </span>
+                          {request.learner.inContest && (
+                            <span
+                              title={request.learner.inContestName || 'Currently in a live contest'}
+                              className="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-label text-[10px] font-semibold"
+                            >
+                              In Contest
+                            </span>
+                          )}
+                        </div>
                         <span className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                           {request.learner.cfHandle || 'Unlinked'} · {request.language}
                         </span>

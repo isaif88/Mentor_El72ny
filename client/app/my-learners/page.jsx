@@ -76,15 +76,25 @@ export default function MyLearnersPage() {
             {learners.map((learner) => (
               <div key={learner.id} className="p-6 bg-light-surface dark:bg-dark-surface rounded-xl border border-light-outline-variant dark:border-dark-outline-variant">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-lg">
-                    {learner.name[0]}
+                  <div className="w-12 h-12 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-lg shrink-0">
+                    {(learner.name || 'L')[0].toUpperCase()}
                   </div>
-                  <div>
-                    <p className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
-                      {learner.name}
-                    </p>
-                    <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      {learner.cfHandle}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">
+                        {learner.name || 'Learner'}
+                      </p>
+                      {learner.inContest && (
+                        <span
+                          title={learner.inContestName || 'Currently in a live Codeforces contest'}
+                          className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-label text-[10px] font-semibold"
+                        >
+                          In Contest
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-code text-code-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                      {learner.cfHandle ? `@${learner.cfHandle}` : learner.username ? `@${learner.username}` : 'Unlinked'}
                     </p>
                   </div>
                 </div>
@@ -98,6 +108,10 @@ export default function MyLearnersPage() {
                     <span className="font-code text-code-sm text-light-on-surface dark:text-dark-on-surface">{learner.activeRequests || 0}</span>
                   </div>
                   <div className="flex justify-between">
+                    <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Solved</span>
+                    <span className="font-code text-code-sm text-light-on-surface dark:text-dark-on-surface">{learner.solvedRequests || 0}</span>
+                  </div>
+                  <div className="flex justify-between">
                     <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Last Active</span>
                     <span className="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
                       {learner.lastActive ? new Date(learner.lastActive).toLocaleDateString() : 'Never'}
@@ -105,10 +119,10 @@ export default function MyLearnersPage() {
                   </div>
                 </div>
                 <Link
-                  href={`/workspace/${learner.activeRequestId}`}
+                  href={learner.activeRequestId ? `/workspace/${learner.activeRequestId}` : '/mentor-requests'}
                   className="block w-full text-center py-2 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors"
                 >
-                  View Requests
+                  {learner.activeRequestId ? 'Open Active Request' : 'View Queue'}
                 </Link>
               </div>
             ))}

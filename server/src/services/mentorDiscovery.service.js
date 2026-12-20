@@ -168,11 +168,24 @@ export async function updateMentorAvailability(userId, { isAcceptingRequests, ma
     throw new AppError(404, 'NOT_FOUND', 'Mentor profile not found');
   }
 
-  return prisma.mentorProfile.update({
+  const updated = await prisma.mentorProfile.update({
     where: { userId },
     data: {
       ...(isAcceptingRequests !== undefined ? { isAcceptingRequests } : {}),
       ...(maxCapacity !== undefined ? { maxCapacity } : {}),
     },
+    include: {
+      topics: {
+        include: {
+          topic: { select: { id: true, name: true } },
+        },
+        orderBy: { topic: { name: 'asc' } },
+      },
+    },
   });
+
+  return {
+    ...updated,
+    topics: updated.topics.map((mt) => mt.topic),
+  };
 }

@@ -1,4 +1,3 @@
-/** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
   content: [
@@ -9,7 +8,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Shared status tokens
+
         success: '#10B981',
         'on-success': '#022C22',
         'success-container': '#064E3B',
@@ -19,7 +18,6 @@ module.exports = {
         'warning-container': '#451A03',
         'on-warning-container': '#FDE68A',
 
-        // Explicit Light Mode status & semantic tokens
         'light-success': '#059669',
         'light-on-success': '#FFFFFF',
         'light-success-container': '#D1FAE5',
@@ -60,7 +58,6 @@ module.exports = {
         'light-inverse-on-surface': '#F8FAFC',
         'light-inverse-primary': '#38BDF8',
 
-        // Explicit Dark Mode status & semantic tokens
         'dark-success': '#34D399',
         'dark-on-success': '#0F172A',
         'dark-success-container': '#064E3B',
@@ -101,7 +98,6 @@ module.exports = {
         'dark-inverse-on-surface': '#0F172A',
         'dark-inverse-primary': '#1F8ACB',
 
-        // Adaptive CSS-variable semantic tokens (auto-switch on .dark)
         primary: 'var(--color-primary)',
         'on-primary': 'var(--color-on-primary)',
         'primary-container': 'var(--color-primary-container)',

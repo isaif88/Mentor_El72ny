@@ -15,7 +15,7 @@ import { RouteGuard } from '../../components/RouteGuard.jsx';
 function AskHelpContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { contestMode } = useContestMode();
   const [formData, setFormData] = useState({
     contestId: '',
@@ -25,14 +25,20 @@ function AskHelpContent() {
     code: '',
     note: '',
   });
-  const [prefilledName, setPrefilledName] = useState('');
+  const [prefilledMeta, setPrefilledMeta] = useState({ name: '', tags: [], rating: '' });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    refreshUser?.().catch(() => {});
+  }, [refreshUser]);
 
   useEffect(() => {
     const cid = searchParams.get('contestId');
     const idx = searchParams.get('index');
     const pname = searchParams.get('name');
+    const ptags = searchParams.get('tags');
+    const prating = searchParams.get('rating');
     if (cid || idx) {
       setFormData((prev) => ({
         ...prev,
@@ -40,7 +46,13 @@ function AskHelpContent() {
         problemIndex: idx || prev.problemIndex,
       }));
     }
-    if (pname) setPrefilledName(pname);
+    if (pname || ptags || prating) {
+      setPrefilledMeta({
+        name: pname || '',
+        tags: ptags ? ptags.split(',').map((t) => t.trim()).filter(Boolean) : [],
+        rating: prating || '',
+      });
+    }
   }, [searchParams]);
 
   const isBlockedByContest = Boolean(contestMode || user?.inContest);
@@ -120,9 +132,28 @@ function AskHelpContent() {
           </div>
         )}
 
-        {prefilledName && (
-          <div className="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-4 py-2.5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-            Selected Problem: <strong>{formData.contestId}{formData.problemIndex} — {prefilledName}</strong>
+        {prefilledMeta.name && (
+          <div className="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-4 py-3 font-label text-label-md text-light-on-surface dark:text-dark-on-surface flex flex-wrap items-center justify-between gap-2">
+            <div>
+              Selected Problem: <strong>{formData.contestId}{formData.problemIndex} — {prefilledMeta.name}</strong>
+              {prefilledMeta.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {prefilledMeta.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-[11px] font-label text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            {prefilledMeta.rating && (
+              <span className="px-2.5 py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-code text-code-sm">
+                Rating {prefilledMeta.rating}
+              </span>
+            )}
           </div>
         )}
 
@@ -135,7 +166,10 @@ function AskHelpContent() {
               label="Contest ID"
               type="text"
               value={formData.contestId}
-              onChange={(e) => setFormData({ ...formData, contestId: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, contestId: e.target.value });
+                setPrefilledMeta({ name: '', tags: [], rating: '' });
+              }}
               placeholder="e.g., 1921"
               required
             />
@@ -143,7 +177,10 @@ function AskHelpContent() {
               label="Problem Index"
               type="text"
               value={formData.problemIndex}
-              onChange={(e) => setFormData({ ...formData, problemIndex: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, problemIndex: e.target.value });
+                setPrefilledMeta({ name: '', tags: [], rating: '' });
+              }}
               placeholder="e.g., C"
               required
             />

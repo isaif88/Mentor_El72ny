@@ -2,7 +2,7 @@ import { prisma } from '../utils/prisma.js';
 import { AppError } from '../utils/AppError.js';
 import { getProblem } from './codeforces/index.js';
 import { generateHintDrafts } from './ai/index.js';
-import { emitNotification } from '../sockets/index.js';
+import { createAndEmitNotification } from './notification.service.js';
 import { sendHintSentEmail, sendRequestClaimedEmail } from './email.service.js';
 
 export const helpRequestInclude = {
@@ -10,6 +10,9 @@ export const helpRequestInclude = {
     select: {
       id: true,
       name: true,
+      inContest: true,
+      inContestId: true,
+      inContestName: true,
       learnerProfile: {
         select: { cfHandle: true },
       },
@@ -19,6 +22,9 @@ export const helpRequestInclude = {
     select: {
       id: true,
       name: true,
+      inContest: true,
+      inContestId: true,
+      inContestName: true,
     },
   },
 };
@@ -31,11 +37,17 @@ export function formatHelpRequest(reqRow) {
       id: reqRow.learner.id,
       name: reqRow.learner.name,
       cfHandle: reqRow.learner.learnerProfile?.cfHandle ?? null,
+      inContest: Boolean(reqRow.learner.inContest),
+      inContestId: reqRow.learner.inContestId ?? null,
+      inContestName: reqRow.learner.inContestName ?? null,
     },
     mentor: reqRow.mentor
       ? {
           id: reqRow.mentor.id,
           name: reqRow.mentor.name,
+          inContest: Boolean(reqRow.mentor.inContest),
+          inContestId: reqRow.mentor.inContestId ?? null,
+          inContestName: reqRow.mentor.inContestName ?? null,
         }
       : null,
     problem: {
@@ -125,6 +137,38 @@ export async function createHelpRequest(learnerId, data) {
     },
     include: helpRequestInclude,
   });
+
+  try {
+    const tags = created.tags ?? [];
+    const matchingMentors = await prisma.mentorProfile.findMany({
+      where: {
+        status: 'APPROVED',
+        isAcceptingRequests: true,
+        user: { isSuspended: false },
+        ...(tags.length > 0
+          ? {
+              OR: [
+                { topics: { none: {} } },
+                { topics: { some: { topic: { name: { in: tags } } } } },
+              ],
+            }
+          : {}),
+      },
+      select: { userId: true },
+      take: 25,
+    });
+    for (const m of matchingMentors) {
+      if (m.userId !== learnerId) {
+        await createAndEmitNotification(m.userId, {
+          type: 'NEW_HELP_REQUEST',
+          requestId: created.id,
+          message: `${created.learner.name} asked for help on ${created.contestId}${created.problemIndex} - ${created.problemName}`,
+        });
+      }
+    }
+  } catch (err) {
+    console.error('Failed to notify mentors of new help request:', err);
+  }
 
   return { request: formatHelpRequest(created) };
 }
@@ -339,7 +383,7 @@ export async function claimHelpRequest(mentorUserId, requestId) {
     },
   });
 
-  emitNotification(updated.learnerId, {
+  await createAndEmitNotification(updated.learnerId, {
     type: 'REQUEST_CLAIMED',
     requestId,
     message: `${updated.mentor?.name ?? 'A mentor'} claimed your help request for ${updated.problemName}`,
@@ -454,7 +498,7 @@ export async function sendHint(mentorUserId, requestId, level) {
     throw new AppError(409, 'CONFLICT', 'Hint has already been sent');
   }
 
-  const [updatedHint] = await prisma.$transaction([
+  const [updatedHint, updatedRequest] = await prisma.$transaction([
     prisma.hint.update({
       where: { id: existingHint.id },
       data: {
@@ -465,10 +509,11 @@ export async function sendHint(mentorUserId, requestId, level) {
     prisma.helpRequest.update({
       where: { id: requestId },
       data: { status: 'ANSWERED' },
+      include: helpRequestInclude,
     }),
   ]);
 
-  emitNotification(request.learnerId, {
+  await createAndEmitNotification(request.learnerId, {
     type: 'HINT_SENT',
     requestId,
     message: `Level ${level} hint sent for ${request.problemName}`,
@@ -483,7 +528,7 @@ export async function sendHint(mentorUserId, requestId, level) {
     );
   }
 
-  return { hint: updatedHint };
+  return { hint: updatedHint, request: formatHelpRequest(updatedRequest) };
 }
 
 export async function submitHintFeedback(learnerUserId, requestId, level, feedback) {
@@ -530,7 +575,7 @@ export async function submitHintFeedback(learnerUserId, requestId, level, feedba
   ]);
 
   if (updatedRequest.mentorId) {
-    emitNotification(updatedRequest.mentorId, {
+    await createAndEmitNotification(updatedRequest.mentorId, {
       type: 'HINT_FEEDBACK',
       requestId,
       message: `Learner marked Level ${level} hint as ${feedback} on ${updatedRequest.problemName}`,

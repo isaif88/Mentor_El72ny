@@ -1,10 +1,5 @@
 import { prisma } from '../../utils/prisma.js';
 
-/**
- * Graph repository interface backed by PostgreSQL.
- * Optional Memgraph integration can be plugged in here when MEMGRAPH_URL is set,
- * while PostgreSQL remains the guaranteed primary fallback.
- */
 export async function getTopicGraph() {
   const [topics, prerequisites] = await Promise.all([
     prisma.topic.findMany({
@@ -19,9 +14,6 @@ export async function getTopicGraph() {
   return { topics, prerequisites };
 }
 
-/**
- * Detects whether adding edges creates a directed cycle (prerequisiteTopicId -> topicId).
- */
 export function hasCycle(topicIds, edges) {
   const adj = new Map(topicIds.map((id) => [id, []]));
   for (const { topicId, prerequisiteTopicId } of edges) {
@@ -29,7 +21,7 @@ export function hasCycle(topicIds, edges) {
     adj.get(prerequisiteTopicId).push(topicId);
   }
 
-  const state = new Map(); // 0=unvisited, 1=visiting, 2=visited
+  const state = new Map();
   function dfs(node) {
     state.set(node, 1);
     for (const next of adj.get(node) ?? []) {
@@ -49,9 +41,6 @@ export function hasCycle(topicIds, edges) {
   return false;
 }
 
-/**
- * Kahn's topological sort ordered alphabetically when multiple topics are unlocked.
- */
 export function topologicalSort(topics, edges) {
   const byId = new Map(topics.map((t) => [t.id, t]));
   const inDegree = new Map(topics.map((t) => [t.id, 0]));

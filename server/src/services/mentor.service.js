@@ -10,7 +10,7 @@ function formatMentorProfile(mentorProfile) {
 }
 
 export async function getMyMentorProfile(userId) {
-  const profile = await prisma.mentorProfile.findUnique({
+  let profile = await prisma.mentorProfile.findUnique({
     where: { userId },
     include: {
       topics: {
@@ -23,7 +23,26 @@ export async function getMyMentorProfile(userId) {
   });
 
   if (!profile) {
-    throw new AppError(404, 'NOT_FOUND', 'Mentor profile not found');
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true },
+    });
+    if (!user || user.role !== 'MENTOR') {
+      throw new AppError(404, 'NOT_FOUND', 'Mentor profile not found');
+    }
+    profile = await prisma.mentorProfile.upsert({
+      where: { userId },
+      create: { userId, status: 'PENDING' },
+      update: {},
+      include: {
+        topics: {
+          include: {
+            topic: { select: { id: true, name: true } },
+          },
+          orderBy: { topic: { name: 'asc' } },
+        },
+      },
+    });
   }
 
   return formatMentorProfile(profile);
@@ -79,6 +98,8 @@ export async function getMyLearners(mentorUserId) {
           name: true,
           username: true,
           inContest: true,
+          inContestId: true,
+          inContestName: true,
           learnerProfile: {
             select: { cfHandle: true, cfRating: true },
           },
@@ -96,17 +117,25 @@ export async function getMyLearners(mentorUserId) {
       name: r.learner.name,
       username: r.learner.username,
       inContest: Boolean(r.learner.inContest),
+      inContestId: r.learner.inContestId || null,
+      inContestName: r.learner.inContestName || null,
       cfHandle: r.learner.learnerProfile?.cfHandle || null,
       cfRating: r.learner.learnerProfile?.cfRating ?? null,
       activeRequests: 0,
       solvedRequests: 0,
       totalRequests: 0,
+      activeRequestId: null,
+      lastActive: r.updatedAt,
     };
     existing.totalRequests += 1;
     if (r.status === 'CLOSED') {
       existing.solvedRequests += 1;
     } else {
       existing.activeRequests += 1;
+      if (!existing.activeRequestId) existing.activeRequestId = r.id;
+    }
+    if (!existing.lastActive || new Date(r.updatedAt) > new Date(existing.lastActive)) {
+      existing.lastActive = r.updatedAt;
     }
     byLearner.set(r.learner.id, existing);
   }

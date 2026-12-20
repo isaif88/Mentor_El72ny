@@ -88,7 +88,7 @@ function sanitizeUser(user) {
   };
 }
 
-export async function register({ email, password, name, role }) {
+export async function register({ email, password, name, username, role }) {
   const existing = await prisma.user.findUnique({
     where: { email },
     select: { id: true },
@@ -96,6 +96,16 @@ export async function register({ email, password, name, role }) {
 
   if (existing) {
     throw new AppError(409, 'CONFLICT', 'An account with this email already exists');
+  }
+
+  if (username) {
+    const existingUsername = await prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+    if (existingUsername) {
+      throw new AppError(409, 'CONFLICT', 'Username is already taken. Please choose another.');
+    }
   }
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
@@ -106,6 +116,7 @@ export async function register({ email, password, name, role }) {
     const createdUser = await tx.user.create({
       data: {
         email,
+        username: username || null,
         name,
         passwordHash,
         role,

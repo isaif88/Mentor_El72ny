@@ -41,7 +41,10 @@ export const updateUserProfileSchema = z
     bio: z.string().trim().max(500, 'Bio must not exceed 500 characters').optional().nullable(),
     university: z.string().trim().max(150, 'University is too long').optional().nullable(),
     major: z.string().trim().max(150, 'Major is too long').optional().nullable(),
-    academicYear: z.string().trim().max(60, 'Academic year is too long').optional().nullable(),
+    academicYear: z
+      .enum(['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Graduate', ''])
+      .optional()
+      .nullable(),
     city: z.string().trim().max(100, 'City is too long').optional().nullable(),
     phone: z
       .string()
@@ -67,9 +70,18 @@ export const updateUserProfileSchema = z
       .max(255, 'GitHub URL is too long')
       .optional()
       .nullable()
-      .refine((v) => isValidOptionalUrl(v, ['https://github.com/', 'http://github.com/']), {
-        message: 'GitHub URL must be a valid https://github.com/... link',
-      }),
+      .refine(
+        (v) =>
+          isValidOptionalUrl(v, [
+            'https://github.com/',
+            'https://www.github.com/',
+            'http://github.com/',
+            'http://www.github.com/',
+          ]),
+        {
+          message: 'GitHub URL must be a valid https://github.com/... link',
+        }
+      ),
     linkedinUrl: z
       .string()
       .trim()

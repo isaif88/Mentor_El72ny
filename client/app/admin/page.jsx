@@ -156,6 +156,12 @@ export default function AdminPage() {
   };
 
   const handleDeleteUser = async (targetUser, listType) => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Are you sure you want to permanently delete "${targetUser.name}" (${targetUser.email})?`)
+    ) {
+      return;
+    }
     setActionLoading(`delete-${targetUser.id}`);
     setError(null);
     try {
@@ -197,6 +203,12 @@ export default function AdminPage() {
   };
 
   const handleDeleteCodeReview = async (reviewId) => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm('Are you sure you want to delete this submission and all its review comments?')
+    ) {
+      return;
+    }
     setActionLoading(`del-rev-${reviewId}`);
     setError(null);
     try {
@@ -211,6 +223,12 @@ export default function AdminPage() {
   };
 
   const handleDeleteComment = async (reviewId, commentId) => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm('Are you sure you want to delete this mentor review comment?')
+    ) {
+      return;
+    }
     setActionLoading(`del-cmt-${commentId}`);
     setError(null);
     try {
@@ -249,7 +267,7 @@ export default function AdminPage() {
   return (
     <RouteGuard allowedRoles={['ADMIN']}>
       <div className="min-h-[calc(100vh-64px)] flex flex-col lg:flex-row">
-        {/* Admin Sidebar */}
+
         <aside className="w-full lg:w-64 shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col justify-between gap-4">
           <div className="space-y-4">
             <div className="px-3 py-2 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
@@ -305,7 +323,6 @@ export default function AdminPage() {
           </div>
         </aside>
 
-        {/* Main Content */}
         <div className="flex-1 p-gutter-lg max-w-6xl w-full mx-auto space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -340,7 +357,7 @@ export default function AdminPage() {
             </div>
           ) : (
             <>
-              {/* All Mentors */}
+
               {activeTab === 'mentors' && (
                 <div className="space-y-4">
                   {mentors.length === 0 ? (
@@ -361,6 +378,14 @@ export default function AdminPage() {
                             <span className="px-2.5 py-0.5 rounded-full font-label text-label-sm bg-light-primary/15 text-light-primary dark:text-dark-primary">
                               {mentor.status}
                             </span>
+                            {mentor.inContest && (
+                              <span
+                                title={mentor.inContestName || 'Currently in a live Codeforces contest'}
+                                className="px-2.5 py-0.5 rounded-full font-label text-label-sm bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                              >
+                                In Contest{mentor.inContestName ? `: ${mentor.inContestName}` : ''}
+                              </span>
+                            )}
                             {mentor.isSuspended && (
                               <span className="px-2.5 py-0.5 rounded-full font-label text-label-sm bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container">
                                 DEACTIVATED
@@ -418,7 +443,6 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* All Learners */}
               {activeTab === 'learners' && (
                 <div className="space-y-4">
                   {learners.length === 0 ? (
@@ -446,8 +470,11 @@ export default function AdminPage() {
                               {learner.status}
                             </span>
                             {learner.inContest && (
-                              <span className="px-2.5 py-0.5 rounded-full font-label text-label-sm bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                                In Contest
+                              <span
+                                title={learner.inContestName || 'Currently in a live Codeforces contest'}
+                                className="px-2.5 py-0.5 rounded-full font-label text-label-sm bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                              >
+                                In Contest{learner.inContestName ? `: ${learner.inContestName}` : ''}
                               </span>
                             )}
                           </div>
@@ -483,7 +510,6 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* Assessments & Passing Score */}
               {activeTab === 'assessments' && (
                 <div className="space-y-6">
                   {assessmentCatalog.length > 0 && (
@@ -549,7 +575,7 @@ export default function AdminPage() {
                               {attempt.learnerName} ({attempt.learnerEmail})
                             </h3>
                             <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                              {attempt.assessmentTitle} · Score: <strong>{attempt.score ?? 'Pending'}%</strong> (Passing: {attempt.passingScore ?? 70}%)
+                              {attempt.assessmentTitle} · Score: <strong>{attempt.score != null ? `${attempt.score}%` : 'Pending'}</strong> (Passing: {attempt.passingScore ?? 70}%)
                             </p>
                           </div>
                           <div className="flex items-center gap-3">
@@ -575,7 +601,6 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* Problemset & Code Reviews Moderation */}
               {activeTab === 'problemset' && (
                 <div className="space-y-4">
                   {codeReviews.length === 0 ? (

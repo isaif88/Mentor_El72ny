@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useContestMode } from '../../context/ContestModeContext.jsx';
 import { api, ApiError } from '../../lib/api';
 import { Button } from '../../components/Button.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
@@ -11,6 +12,8 @@ import { InteractivePieChart, WeeklyActivityChart } from '../../components/Dashb
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { contestMode } = useContestMode();
+  const helpBlocked = contestMode || Boolean(user?.inContest);
 
   const [skillProfile, setSkillProfile] = useState([]);
   const [totalSolved, setTotalSolved] = useState(0);
@@ -20,6 +23,7 @@ export default function DashboardPage() {
   const [resources, setResources] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
   const [upsolveList, setUpsolveList] = useState([]);
+  const [savedProblems, setSavedProblems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [analytics, setAnalytics] = useState(null);
@@ -29,41 +33,50 @@ export default function DashboardPage() {
       try {
         setLoading(true);
 
-        // Fetch skill profile
-        const skillRes = await api.get('/learners/me/skill-profile');
-        setSkillProfile(skillRes.topics || []);
-        setTotalSolved(skillRes.totalSolved || 0);
-        setVerdictData(skillRes.verdictData || []);
-        setWeeklyData(skillRes.weeklyData || []);
+        const [
+          skillRes,
+          pathRes,
+          resourcesRes,
+          activityRes,
+          upsolveRes,
+          savedRes,
+        ] = await Promise.allSettled([
+          api.get('/learners/me/skill-profile'),
+          api.get('/learners/me/learning-path'),
+          api.get('/resources'),
+          api.get('/help-requests?scope=mine&limit=5'),
+          api.get('/upsolve'),
+          api.get('/learners/me/saved-problems'),
+        ]);
 
-        // Fetch learning path
-        const pathRes = await api.get('/learners/me/learning-path');
-        setLearningPath(pathRes.items || pathRes.path || []);
+        if (skillRes.status === 'fulfilled') {
+          setSkillProfile(skillRes.value.topics || []);
+          setTotalSolved(skillRes.value.totalSolved || 0);
+          setVerdictData(skillRes.value.verdictData || []);
+          setWeeklyData(skillRes.value.weeklyData || []);
+        } else {
+          setSkillProfile([]);
+        }
 
-        // Fetch resources
-        const resourcesRes = await api.get('/resources');
-        setResources(resourcesRes.items || []);
-
-        // Fetch recent help requests
-        const activityRes = await api.get('/help-requests?scope=mine&limit=5');
-        setRecentActivity(activityRes.items || []);
-
-        // Fetch upsolve list
-        const upsolveRes = await api.get('/upsolve');
-        setUpsolveList(upsolveRes.items || []);
-
-        // Skip analytics for now - use skill profile data instead
-        // const analyticsRes = await api.get('/learners/me/analytics');
-        // setAnalytics(analyticsRes);
+        setLearningPath(
+          pathRes.status === 'fulfilled'
+            ? pathRes.value.items || pathRes.value.path || []
+            : []
+        );
+        setResources(
+          resourcesRes.status === 'fulfilled' ? resourcesRes.value.items || [] : []
+        );
+        setRecentActivity(
+          activityRes.status === 'fulfilled' ? activityRes.value.items || [] : []
+        );
+        setUpsolveList(
+          upsolveRes.status === 'fulfilled' ? upsolveRes.value.items || [] : []
+        );
+        setSavedProblems(
+          savedRes.status === 'fulfilled' ? savedRes.value.items || [] : []
+        );
       } catch (err) {
         console.error('Failed to fetch dashboard data:', err);
-        // Keep empty arrays on error
-        setSkillProfile([]);
-        setLearningPath([]);
-        setResources([]);
-        setRecentActivity([]);
-        setUpsolveList([]);
-        setAnalytics(null);
       } finally {
         setLoading(false);
       }
@@ -78,7 +91,7 @@ export default function DashboardPage() {
     try {
       setSyncing(true);
       await api.post('/learners/me/sync-topics');
-      // Refresh dashboard data
+
       const skillRes = await api.get('/learners/me/skill-profile');
       setSkillProfile(skillRes.topics || []);
       setTotalSolved(skillRes.totalSolved || 0);
@@ -191,7 +204,7 @@ export default function DashboardPage() {
   return (
     <RouteGuard allowedRoles={['LEARNER']} skipCodeforcesCheck>
       <div id="overview" className="max-w-screen-2xl mx-auto p-6 lg:p-8 space-y-6 animate-fade-up">
-        {/* Unlinked Handle Callout - TOP */}
+
         {!user?.cfHandle && (
           <div className="p-4 rounded-2xl bg-light-warning-container dark:bg-dark-warning-container border border-[#E5AE6C]/40 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -213,7 +226,6 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Header Banner */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant card-interactive">
           <div className="flex items-center gap-4 min-w-0">
             <div className="w-14 h-14 rounded-2xl overflow-hidden bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-xl shrink-0">
@@ -262,7 +274,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Quick Stats KPI Grid */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 auto-rows-fr">
           {stats.length > 0 ? stats.map((stat, idx) => (
             <div
@@ -299,7 +310,6 @@ export default function DashboardPage() {
           )}
         </section>
 
-        {/* Analytics & Pie Chart Section */}
         <section id="analytics" className="scroll-mt-20 grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
           <div className="h-full card-interactive rounded-2xl">
             <InteractivePieChart
@@ -316,7 +326,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Skill Profile + Learning Path */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           <div
             id="skills"
@@ -434,7 +443,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Upsolve List + Resources */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           <div
             id="upsolve"
@@ -544,7 +552,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Recent Activity */}
         <section className="p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant card-interactive">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
@@ -592,11 +599,67 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Quick Actions */}
+        <section id="saved-problems" className="p-6 bg-light-surface dark:bg-dark-surface rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant card-interactive">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+              Saved Problems
+            </h2>
+            <Link
+              href="/saved-problems"
+              className="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline"
+            >
+              View All ({savedProblems.length}) →
+            </Link>
+          </div>
+          <div className="space-y-2.5">
+            {savedProblems.length > 0 ? savedProblems.slice(0, 5).map((item) => (
+              <div
+                key={item.id}
+                className="p-3.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    {item.contestId && item.problemIndex && (
+                      <span className="font-code text-code-sm text-light-primary dark:text-dark-primary font-semibold">
+                        {item.contestId}{item.problemIndex}
+                      </span>
+                    )}
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate hover:underline"
+                    >
+                      {item.title}
+                    </a>
+                  </div>
+                  <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {item.topicName || 'general'}{item.difficulty ? ` · Rating ${item.difficulty}` : ''}
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-[11px]">
+                  {(item.status || 'SAVED').replace('_', ' ')}
+                </span>
+              </div>
+            )) : (
+              <EmptyState
+                title="No saved problems yet"
+                description="Click 'Bookmark Locally' on the Problemset or Contests page to save items here."
+              />
+            )}
+          </div>
+        </section>
+
         <div className="flex flex-wrap gap-3">
-          <Link href="/ask-help">
-            <Button>Ask for Help</Button>
-          </Link>
+          {helpBlocked ? (
+            <Button disabled title={user?.inContest ? 'Blocked while in contest' : 'Blocked during Contest Mode'}>
+              {user?.inContest ? 'Ask for Help (In Contest)' : 'Ask for Help (Contest Mode)'}
+            </Button>
+          ) : (
+            <Link href="/ask-help">
+              <Button>Ask for Help</Button>
+            </Link>
+          )}
           <Link href="/code-visualization">
             <Button variant="outline">Algorithm Visualizer</Button>
           </Link>

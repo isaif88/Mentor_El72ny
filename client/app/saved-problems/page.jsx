@@ -1,15 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { api, ApiError } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useContestMode } from '../../context/ContestModeContext.jsx';
 import { Button } from '../../components/Button.jsx';
 import { Input } from '../../components/Input.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
+import { ErrorMessage } from '../../components/ErrorMessage.jsx';
+import { Spinner } from '../../components/Spinner.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
 
+const STATUS_CYCLE = {
+  SAVED: 'IN_PROGRESS',
+  IN_PROGRESS: 'SOLVED',
+  SOLVED: 'SAVED',
+  NEED_PRACTICE: 'IN_PROGRESS',
+  NEED_MENTOR_HELP: 'IN_PROGRESS',
+};
+
 export default function SavedProblemsPage() {
+  const { user } = useAuth();
+  const { contestMode } = useContestMode();
+  const helpBlocked = contestMode || Boolean(user?.inContest);
+
   const [filter, setFilter] = useState('ALL');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
   const [newProblem, setNewProblem] = useState({
     contestId: '',
     index: '',
@@ -21,45 +41,92 @@ export default function SavedProblemsPage() {
 
   const [savedProblems, setSavedProblems] = useState([]);
 
-  const toggleStatus = (id) => {
-    setSavedProblems((problems) =>
-      problems.map((p) => {
-        if (p.id === id) {
-          if (p.status === 'SAVED') return { ...p, status: 'IN_PROGRESS' };
-          if (p.status === 'IN_PROGRESS') return { ...p, status: 'SOLVED' };
-          return { ...p, status: 'SAVED' };
-        }
-        return p;
-      })
-    );
+  const loadSavedProblems = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.get('/learners/me/saved-problems');
+      setSavedProblems(res.items || []);
+    } catch (err) {
+      setError(err instanceof ApiError ? err : { message: 'Failed to load saved problems.' });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSavedProblems();
+  }, [loadSavedProblems]);
+
+  const toggleStatus = async (problem) => {
+    const nextStatus = STATUS_CYCLE[problem.status] || 'SAVED';
+    setError(null);
+    try {
+      const res = await api.patch(`/learners/me/saved-problems/${problem.id}`, {
+        status: nextStatus,
+      });
+      setSavedProblems((prev) =>
+        prev.map((p) => (p.id === problem.id ? res.item || { ...p, status: nextStatus } : p))
+      );
+    } catch (err) {
+      setError(err instanceof ApiError ? err : { message: 'Failed to update problem status.' });
+    }
   };
 
-  const removeProblem = (id) => {
-    setSavedProblems((problems) => problems.filter((p) => p.id !== id));
+  const removeProblem = async (id) => {
+    setError(null);
+    try {
+      await api.delete(`/learners/me/saved-problems/${id}`);
+      setSavedProblems((prev) => prev.filter((p) => p.id !== id));
+    } catch (err) {
+      setError(err instanceof ApiError ? err : { message: 'Failed to remove saved problem.' });
+    }
   };
 
-  const handleAddProblem = (e) => {
+  const handleAddProblem = async (e) => {
     e.preventDefault();
-    const contestId = newProblem.contestId.trim();
+    const contestIdNum = Number(newProblem.contestId.trim());
     const index = newProblem.index.trim().toUpperCase();
-    if (!contestId || !index || !newProblem.name.trim()) return;
+    const name = newProblem.name.trim();
+    if (!contestIdNum || !index || !name) return;
 
-    setSavedProblems((prev) => [
-      {
-        id: Date.now(),
-        contestId,
-        index,
-        name: newProblem.name.trim(),
-        url: `https://codeforces.com/problemset/problem/${contestId}/${index}`,
-        topic: newProblem.topic.trim() || 'general',
-        rating: Number(newProblem.rating) || 1000,
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await api.post('/learners/me/saved-problems', {
+        contestId: contestIdNum,
+        problemIndex: index,
+        title: `${contestIdNum}${index} - ${name}`,
+        url: `https://codeforces.com/problemset/problem/${contestIdNum}/${index}`,
+        topicName: newProblem.topic.trim() || 'general',
+        difficulty: newProblem.rating ? Number(newProblem.rating) : undefined,
+        notes: newProblem.notes.trim() || undefined,
         status: 'SAVED',
-        notes: newProblem.notes.trim(),
-      },
-      ...prev,
-    ]);
-    setNewProblem({ contestId: '', index: '', name: '', topic: 'greedy', rating: '1000', notes: '' });
-    setShowAddForm(false);
+      });
+      if (res.item) {
+        setSavedProblems((prev) => {
+          const exists = prev.some((p) => p.id === res.item.id);
+          return exists ? prev.map((p) => (p.id === res.item.id ? res.item : p)) : [res.item, ...prev];
+        });
+      }
+      setNewProblem({ contestId: '', index: '', name: '', topic: 'greedy', rating: '1000', notes: '' });
+      setShowAddForm(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err : { message: 'Failed to save problem.' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const buildAskHelpHref = (problem) => {
+    const params = new URLSearchParams();
+    if (problem.contestId) params.set('contestId', String(problem.contestId));
+    if (problem.problemIndex) params.set('index', problem.problemIndex);
+    if (problem.title) params.set('name', problem.title);
+    if (problem.topicName && problem.topicName !== 'contest') params.set('tags', problem.topicName);
+    if (problem.difficulty) params.set('rating', String(problem.difficulty));
+    const qs = params.toString();
+    return qs ? `/ask-help?${qs}` : '/ask-help';
   };
 
   const filtered = filter === 'ALL' ? savedProblems : savedProblems.filter((p) => p.status === filter);
@@ -73,7 +140,7 @@ export default function SavedProblemsPage() {
               Saved Problems
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Problems you&apos;ve bookmarked to revisit and upsolve later
+              Problems and contests you&apos;ve bookmarked to revisit and upsolve later
             </p>
           </div>
           <Button type="button" onClick={() => setShowAddForm((prev) => !prev)}>
@@ -81,6 +148,8 @@ export default function SavedProblemsPage() {
             <span>Save New Problem</span>
           </Button>
         </div>
+
+        <ErrorMessage error={error} onDismiss={() => setError(null)} />
 
         {showAddForm && (
           <form
@@ -93,6 +162,7 @@ export default function SavedProblemsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               <Input
                 label="Contest ID"
+                type="number"
                 value={newProblem.contestId}
                 onChange={(e) => setNewProblem({ ...newProblem, contestId: e.target.value })}
                 placeholder="1921"
@@ -139,7 +209,9 @@ export default function SavedProblemsPage() {
               <Button type="button" variant="outline" onClick={() => setShowAddForm(false)}>
                 Cancel
               </Button>
-              <Button type="submit">Save Problem</Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? 'Saving...' : 'Save Problem'}
+              </Button>
             </div>
           </form>
         )}
@@ -161,7 +233,11 @@ export default function SavedProblemsPage() {
           ))}
         </div>
 
-        {filtered.length > 0 ? (
+        {loading ? (
+          <div className="flex items-center justify-center py-20">
+            <Spinner />
+          </div>
+        ) : filtered.length > 0 ? (
           <div className="space-y-4">
             {filtered.map((problem) => (
               <div
@@ -170,25 +246,31 @@ export default function SavedProblemsPage() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <a
-                        href={problem.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-code text-code-md text-light-primary dark:text-dark-primary hover:underline"
-                      >
-                        {problem.contestId}{problem.index}
-                      </a>
-                      <span className="px-2 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-code text-[11px]">
-                        Rating: {problem.rating}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      {problem.contestId && problem.problemIndex && (
+                        <a
+                          href={problem.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-code text-code-md text-light-primary dark:text-dark-primary hover:underline"
+                        >
+                          {problem.contestId}{problem.problemIndex}
+                        </a>
+                      )}
+                      {problem.difficulty && (
+                        <span className="px-2 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-code text-[11px]">
+                          Rating: {problem.difficulty}
+                        </span>
+                      )}
                     </div>
                     <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                      {problem.name}
+                      {problem.title}
                     </p>
-                    <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                      Topic: {problem.topic}
-                    </p>
+                    {problem.topicName && (
+                      <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+                        Topic: {problem.topicName}
+                      </p>
+                    )}
                     {problem.notes && (
                       <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-2">
                         Notes: {problem.notes}
@@ -199,7 +281,7 @@ export default function SavedProblemsPage() {
                   <div className="flex flex-col items-end gap-5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => toggleStatus(problem.id)}
+                      onClick={() => toggleStatus(problem)}
                       title="Click to cycle status"
                       className={`px-3 py-1 rounded-full font-label text-label-sm cursor-pointer ${
                         problem.status === 'SOLVED'
@@ -220,12 +302,25 @@ export default function SavedProblemsPage() {
                       >
                         Open on Codeforces
                       </a>
-                      <Link
-                        href="/ask-help"
-                        className="px-3 py-1.5 rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors"
-                      >
-                        Ask for Help
-                      </Link>
+                      {problem.topicName !== 'contest' && (
+                        helpBlocked ? (
+                          <button
+                            type="button"
+                            disabled
+                            title={user?.inContest ? 'Blocked while in contest' : 'Blocked during Contest Mode'}
+                            className="px-3 py-1.5 rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm opacity-50 cursor-not-allowed"
+                          >
+                            Ask for Help
+                          </button>
+                        ) : (
+                          <Link
+                            href={buildAskHelpHref(problem)}
+                            className="px-3 py-1.5 rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors"
+                          >
+                            Ask for Help
+                          </Link>
+                        )
+                      )}
                       <button
                         type="button"
                         onClick={() => removeProblem(problem.id)}
@@ -242,10 +337,10 @@ export default function SavedProblemsPage() {
         ) : (
           <EmptyState
             title="No saved problems found"
-            description="Bookmark problems or switch status filter to see your list."
+            description="Bookmark problems from the Problemset or Contests page, or switch status filter."
             action={
-              <Link href="/ask-help">
-                <Button>Ask for Help</Button>
+              <Link href="/problemset">
+                <Button>Browse Problemset</Button>
               </Link>
             }
           />

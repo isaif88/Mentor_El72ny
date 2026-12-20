@@ -16,11 +16,32 @@ export async function listSavedProblems(learnerId, { topicName, difficulty, stat
 }
 
 export async function createSavedProblem(learnerId, data) {
+  const normalizedIndex = data.problemIndex ? data.problemIndex.toUpperCase() : null;
+  const existing = await prisma.savedProblem.findFirst({
+    where: { learnerId, url: data.url },
+  });
+
+  if (existing) {
+    const item = await prisma.savedProblem.update({
+      where: { id: existing.id },
+      data: {
+        contestId: data.contestId ?? existing.contestId,
+        problemIndex: normalizedIndex ?? existing.problemIndex,
+        title: data.title || existing.title,
+        topicName: data.topicName ?? existing.topicName,
+        difficulty: data.difficulty ?? existing.difficulty,
+        notes: data.notes ?? existing.notes,
+        status: data.status ?? existing.status,
+      },
+    });
+    return { item, alreadySaved: true };
+  }
+
   const item = await prisma.savedProblem.create({
     data: {
       learnerId,
       contestId: data.contestId ?? null,
-      problemIndex: data.problemIndex ? data.problemIndex.toUpperCase() : null,
+      problemIndex: normalizedIndex,
       title: data.title,
       url: data.url,
       topicName: data.topicName ?? null,

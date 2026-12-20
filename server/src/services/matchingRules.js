@@ -1,5 +1,3 @@
-// Pure ranking (no database): more topics in common first, then higher rating.
-// Mentors with nothing in common are left out.
 export function rankMentorsByOverlap(mentors, topicIds) {
   const wanted = new Set(topicIds);
   return mentors

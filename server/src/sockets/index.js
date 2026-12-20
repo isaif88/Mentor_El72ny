@@ -62,7 +62,6 @@ export function initSocket(httpServer) {
         allowedOrigins.add(`${u.protocol}//www.${u.hostname}${u.port ? `:${u.port}` : ''}`);
       }
     } catch {
-      // ignore malformed origin
     }
   }
 

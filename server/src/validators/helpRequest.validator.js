@@ -10,9 +10,11 @@ export const createHelpRequestSchema = z.object({
   note: z.string().trim().max(2000).optional(),
 }).strict();
 
+const emptyToUndefined = (val) => (val === '' || val === null ? undefined : val);
+
 export const listHelpRequestsQuerySchema = z.object({
-  scope: z.enum(['available', 'mine']).optional(),
-  status: z.enum(['OPEN', 'ASSIGNED', 'ANSWERED', 'CLOSED']).optional(),
+  scope: z.preprocess(emptyToUndefined, z.enum(['available', 'mine']).optional()),
+  status: z.preprocess(emptyToUndefined, z.enum(['OPEN', 'ASSIGNED', 'ANSWERED', 'CLOSED']).optional()),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });

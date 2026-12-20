@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api } from '../lib/api';
 
 const ContestModeContext = createContext(null);
@@ -9,19 +9,26 @@ export function ContestModeProvider({ children }) {
   const [contestMode, setContestMode] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchContestMode();
-  }, []);
-
-  const fetchContestMode = async () => {
+  const fetchContestMode = useCallback(async () => {
     try {
       const response = await api.get('/settings/contest-mode');
-      setContestMode(response.enabled);
+      setContestMode(Boolean(response.enabled));
     } catch (err) {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchContestMode();
+    const handleFocus = () => fetchContestMode();
+    window.addEventListener('focus', handleFocus);
+    const interval = setInterval(fetchContestMode, 30000);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      clearInterval(interval);
+    };
+  }, [fetchContestMode]);
 
   return (
     <ContestModeContext.Provider value={{ contestMode, loading, refresh: fetchContestMode }}>

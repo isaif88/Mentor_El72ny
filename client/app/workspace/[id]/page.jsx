@@ -208,7 +208,7 @@ export default function WorkspacePage() {
   return (
     <RouteGuard allowedRoles={['MENTOR']}>
       <div className="flex-1 max-w-screen-2xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
-        {/* Request Header Bar */}
+
         <section className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -253,9 +253,8 @@ export default function WorkspacePage() {
           </div>
         </section>
 
-        {/* 2-Pane Split Workbench */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-          {/* Left Pane (7 cols) */}
+
           <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
             <article className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
               <header className="px-gutter-md py-gutter-sm bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
@@ -303,7 +302,6 @@ export default function WorkspacePage() {
               </footer>
             </article>
 
-            {/* Problem Meta + Topic History */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
               <article className="h-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
                 <header className="flex items-center justify-between gap-gutter-sm">
@@ -381,7 +379,6 @@ export default function WorkspacePage() {
             </div>
           </div>
 
-          {/* Right Pane (5 cols): Hint Ladder */}
           <aside className="lg:col-span-5 flex flex-col gap-gutter-md">
             <div className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
               <header className="flex flex-wrap items-start justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-md">

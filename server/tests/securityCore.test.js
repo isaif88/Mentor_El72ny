@@ -103,7 +103,6 @@ test('loginEmailLimiter resets on 200 success and blocks after max failed attemp
   const { server, baseUrl } = await startTestServer(miniApp);
   t.after(() => new Promise((resolve) => server.close(resolve)));
 
-  // Repeated successful logins should never lock out the user
   for (let i = 0; i < 4; i++) {
     const okRes = await fetch(`${baseUrl}/login`, {
       method: 'POST',
@@ -113,7 +112,6 @@ test('loginEmailLimiter resets on 200 success and blocks after max failed attemp
     assert.equal(okRes.status, 200);
   }
 
-  // Failed attempts exceeding maxAttempts should trigger 429
   for (let i = 0; i < 3; i++) {
     await fetch(`${baseUrl}/login`, {
       method: 'POST',

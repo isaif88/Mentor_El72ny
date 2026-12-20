@@ -28,6 +28,14 @@ export const registerSchema = z
     email: z.string().trim().email('Valid email is required').toLowerCase(),
     password: passwordSchema,
     name: z.string().trim().min(1, 'Name is required').max(100),
+    username: z
+      .string()
+      .trim()
+      .min(3, 'Username must be at least 3 characters')
+      .max(30, 'Username must not exceed 30 characters')
+      .regex(/^[a-zA-Z0-9_.]{3,30}$/, 'Username may only contain letters, numbers, underscores, and dots')
+      .transform((v) => v.toLowerCase())
+      .optional(),
     role: z.enum(['LEARNER', 'MENTOR']),
   })
   .strict();

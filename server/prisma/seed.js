@@ -243,20 +243,80 @@ async function main() {
       points: 10,
       isObjective: true,
     },
+    {
+      category: 'Two Pointers & Sliding Window',
+      prompt: 'Given an array of n positive integers and a target sum S, what is the optimal time complexity to find the shortest contiguous subarray with sum >= S?',
+      options: ['O(n^2)', 'O(n log n)', 'O(n)', 'O(n sqrt(n))'],
+      correctAnswer: 'O(n)',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Graphs & DSU',
+      prompt: 'With path compression and union by rank/size, what is the amortized time complexity per operation of a Disjoint Set Union (DSU) over n elements?',
+      options: ['O(log n)', 'O(alpha(n)) (nearly constant)', 'O(sqrt(n))', 'O(n)'],
+      correctAnswer: 'O(alpha(n)) (nearly constant)',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Integer Overflow',
+      prompt: 'In C++, a and b are 32-bit `int` variables around 10^9. Why does `long long x = a * b;` still overflow?',
+      options: [
+        'long long can only hold up to 10^9',
+        'Multiplication happens in 32-bit int before being promoted to long long',
+        'C++ forbids multiplying two ints into a long long',
+        'It only overflows when a == b',
+      ],
+      correctAnswer: 'Multiplication happens in 32-bit int before being promoted to long long',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Bit Manipulation',
+      prompt: 'For a positive integer x, what does the expression `x & (x - 1)` compute?',
+      options: [
+        'Multiplies x by 2',
+        'Clears the lowest set bit (rightmost 1-bit) of x',
+        'Sets all bits of x to 1',
+        'Extracts the highest set bit of x',
+      ],
+      correctAnswer: 'Clears the lowest set bit (rightmost 1-bit) of x',
+      points: 10,
+      isObjective: true,
+    },
+    {
+      category: 'Code Review & Mentoring',
+      prompt: 'When reviewing a learner\'s Time Limit Exceeded (TLE) submission, what is the most helpful first step?',
+      options: [
+        'Rewrite the entire solution cleanly and send it back',
+        'Identify the bottleneck loop/complexity against the input constraints and nudge them toward a faster approach',
+        'Tell them only to add fast I/O without checking complexity',
+        'Ask them to resubmit the same code in Python',
+      ],
+      correctAnswer: 'Identify the bottleneck loop/complexity against the input constraints and nudge them toward a faster approach',
+      points: 10,
+      isObjective: true,
+    },
   ];
 
   const existingAssessment = await prisma.assessment.findFirst({
     where: { title: 'BATU ICPC Mentor Qualification Exam' },
-    select: { id: true, _count: { select: { questions: true } } },
+    include: {
+      _count: { select: { questions: true, attempts: true } },
+      questions: { select: { prompt: true } },
+    },
   });
+
+  const assessmentDescription =
+    '15-question exam covering complexity analysis, DP, graphs, DSU, number theory, data structures, two pointers, bit manipulation, debugging, and spoiler-free mentoring.';
 
   if (!existingAssessment) {
     await prisma.assessment.create({
       data: {
         title: 'BATU ICPC Mentor Qualification Exam',
-        description:
-          'Covers complexity analysis, DP, graphs, number theory, data structures, debugging, and spoiler-free mentoring.',
-        timeLimitMinutes: 30,
+        description: assessmentDescription,
+        timeLimitMinutes: 40,
         passingScore: 70,
         proctoringPolicy: 'REQUIRED',
         isActive: true,
@@ -265,17 +325,29 @@ async function main() {
         },
       },
     });
-  } else if (existingAssessment._count.questions < mentorQuestions.length) {
+  } else if (existingAssessment._count.attempts === 0) {
     await prisma.assessmentQuestion.deleteMany({
       where: { assessmentId: existingAssessment.id },
     });
     await prisma.assessment.update({
       where: { id: existingAssessment.id },
       data: {
+        timeLimitMinutes: 40,
         passingScore: 70,
-        description:
-          'Covers complexity analysis, DP, graphs, number theory, data structures, debugging, and spoiler-free mentoring.',
+        description: assessmentDescription,
         questions: { create: mentorQuestions },
+      },
+    });
+  } else {
+    const existingPrompts = new Set(existingAssessment.questions.map((q) => q.prompt));
+    const missingQuestions = mentorQuestions.filter((q) => !existingPrompts.has(q.prompt));
+    await prisma.assessment.update({
+      where: { id: existingAssessment.id },
+      data: {
+        timeLimitMinutes: 40,
+        passingScore: 70,
+        description: assessmentDescription,
+        ...(missingQuestions.length > 0 ? { questions: { create: missingQuestions } } : {}),
       },
     });
   }

@@ -155,16 +155,15 @@ export default function LandingPage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      {/* Codeforces Tri-Color Accent Bar (Yellow, Blue, Red) */}
+
       <div className="grid grid-cols-3 h-1 w-full">
         <div className="bg-[#F9B916]" />
         <div className="bg-[#1F8ACB]" />
         <div className="bg-[#CA2129]" />
       </div>
 
-      {/* HERO SECTION */}
       <section className="relative overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background">
-        {/* Subtle decorative background gradients */}
+
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-[#1F8ACB]/12 dark:bg-[#3898EC]/12 blur-3xl"
@@ -175,7 +174,7 @@ export default function LandingPage() {
         />
 
         <div className="relative max-w-screen-2xl mx-auto px-gutter-lg py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Copy */}
+
           <div className="lg:col-span-6 flex flex-col gap-6 animate-fade-up">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant w-fit">
               <span className="inline-flex items-center gap-1">
@@ -237,7 +236,6 @@ export default function LandingPage() {
               )}
             </div>
 
-            {/* Trust / Quick Stats */}
             <div className="grid grid-cols-3 gap-4 pt-6 border-t border-light-outline-variant dark:border-dark-outline-variant max-w-lg">
               <div>
                 <p className="font-headline text-2xl font-bold text-[#1F8ACB] dark:text-[#3898EC]">
@@ -266,10 +264,9 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Interactive Preview Card */}
           <div className="lg:col-span-6">
             <div className="rounded-2xl bg-light-background dark:bg-dark-background border border-light-outline-variant dark:border-dark-outline-variant shadow-xl overflow-hidden">
-              {/* Mock Window Header */}
+
               <div className="px-4 py-3 bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-rose-400" />
@@ -284,7 +281,6 @@ export default function LandingPage() {
                 </span>
               </div>
 
-              {/* Mock Code Snippet */}
               <div className="p-4 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
                 <pre className="font-code text-[12px] leading-relaxed text-light-on-surface dark:text-dark-on-surface overflow-x-auto">
                   <code>
@@ -304,7 +300,6 @@ export default function LandingPage() {
                 </pre>
               </div>
 
-              {/* Interactive Hint Ladder Switcher */}
               <div className="p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <span className="font-label text-label-sm uppercase tracking-wider text-[#1F8ACB] dark:text-[#3898EC] flex items-center gap-1.5">
@@ -356,7 +351,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* STATS BANNER */}
       <section className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
         <div className="max-w-screen-2xl mx-auto px-gutter-lg py-10 grid grid-cols-2 lg:grid-cols-4 gap-6">
           {[
@@ -389,7 +383,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16 lg:py-20">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="font-label text-label-md uppercase tracking-wider text-light-secondary dark:text-dark-secondary">
@@ -433,7 +426,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* INTERACTIVE ROLE SHOWCASE */}
       <section className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-y border-light-outline-variant dark:border-dark-outline-variant py-16 lg:py-20">
         <div className="max-w-screen-2xl mx-auto px-gutter-lg">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
@@ -519,7 +511,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CORE TOPICS */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16 lg:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -563,7 +554,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
       <section className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant py-16 lg:py-20">
         <div className="max-w-screen-2xl mx-auto px-gutter-lg">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -607,10 +597,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* FINAL CTA */}
       <section className="max-w-screen-2xl w-full mx-auto px-gutter-lg py-16">
         <div className="relative overflow-hidden rounded-3xl border border-[#1F8ACB]/30 bg-[#0B1120] p-8 lg:p-12">
-          {/* decorative glows */}
+
           <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(31,138,203,0.28)' }} />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(202,33,41,0.22)' }} />
           <div aria-hidden="true" className="pointer-events-none absolute top-10 left-10 w-40 h-40 rounded-full blur-2xl" style={{ backgroundColor: 'rgba(249,185,22,0.18)' }} />

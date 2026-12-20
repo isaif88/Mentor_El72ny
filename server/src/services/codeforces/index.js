@@ -13,7 +13,6 @@ let problemCache = {
   byKey: new Map(),
 };
 
-// Cache for user info and submissions: key -> { expiresAt, value }
 const userCache = new Map();
 
 let lastRequestAt = 0;
@@ -26,7 +25,6 @@ export function resetCfStateForTest() {
   userCache.clear();
 }
 
-// Demo backup: CF_USE_FIXTURES=true reads JSON files instead of calling Codeforces.
 const useFixtures = () => process.env.CF_USE_FIXTURES === 'true';
 
 async function readFixture(name) {
@@ -42,7 +40,6 @@ async function fixtureForHandle(name, handle) {
   return data[key];
 }
 
-// fresh = true skips the cached value (verification needs the newest data).
 async function cached(key, ttlMs, load, fresh = false) {
   const hit = userCache.get(key);
   if (!fresh && hit && hit.expiresAt > Date.now()) return hit.value;
@@ -65,7 +62,6 @@ function scheduleCfRequest(fn) {
   return run;
 }
 
-// One retry when Codeforces is unavailable. "Not found" is not retried.
 async function fetchCf(path) {
   try {
     return await fetchCfOnce(path);
@@ -170,7 +166,6 @@ async function getProblemMap() {
   return map;
 }
 
-// All problems of the problemset (for the learning path).
 export async function getProblemset() {
   const problems = [...(await getProblemMap()).values()];
   return problems

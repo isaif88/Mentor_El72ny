@@ -6,13 +6,11 @@ import { syncLearnerTopicScores } from './topicScore.service.js';
 
 const DEFAULT_WINDOW_MINUTES = 10;
 
-// VERIFY_WINDOW_MINUTES from .env, default 10.
 function windowMs() {
   const minutes = Number(process.env.VERIFY_WINDOW_MINUTES);
   return (minutes > 0 ? minutes : DEFAULT_WINDOW_MINUTES) * 60 * 1000;
 }
 
-// 409 if another account already verified this handle (handles are case-insensitive).
 async function assertHandleFree(userId, handle) {
   const where = {
     cfHandle: { equals: handle, mode: 'insensitive' },
@@ -29,13 +27,20 @@ async function assertHandleFree(userId, handle) {
 }
 
 export async function startVerification(userId, handle) {
+  const account = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+  if (account?.role === 'ADMIN') {
+    throw new AppError(403, 'FORBIDDEN', 'Admin accounts cannot link a Codeforces handle');
+  }
+
   const info = await getUserInfo(handle);
   await assertHandleFree(userId, info.handle);
 
   const problem = pickChallengeProblem(await getProblemset());
   const expiresAt = new Date(Date.now() + windowMs());
 
-  // Only one active challenge per user.
   await prisma.verificationChallenge.deleteMany({ where: { userId } });
   await prisma.verificationChallenge.create({
     data: {
@@ -62,6 +67,10 @@ export async function startVerification(userId, handle) {
 }
 
 export async function checkVerification(userId, role) {
+  if (role === 'ADMIN') {
+    throw new AppError(403, 'FORBIDDEN', 'Admin accounts cannot link a Codeforces handle');
+  }
+
   const challenge = await prisma.verificationChallenge.findFirst({
     where: { userId },
     orderBy: { createdAt: 'desc' },
@@ -83,7 +92,7 @@ export async function checkVerification(userId, role) {
   }
 
   const info = await getUserInfo(challenge.handle);
-  await assertHandleFree(userId, info.handle); // someone may have verified it meanwhile
+  await assertHandleFree(userId, info.handle);
 
   await prisma.$transaction(async (tx) => {
     if (role === 'LEARNER') {
@@ -121,12 +130,11 @@ export async function checkVerification(userId, role) {
     });
   });
 
-  // Auto-sync topic scores for learners after verification
   if (role === 'LEARNER') {
     try {
       await syncLearnerTopicScores(userId);
     } catch (err) {
-      // Don't fail verification if sync fails, just log it
+
       console.error('Failed to sync topic scores after verification:', err);
     }
   }

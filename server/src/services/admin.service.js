@@ -11,6 +11,9 @@ function formatAdminMentor(mentorProfile) {
     username: mentorProfile.user.username || null,
     email: mentorProfile.user.email,
     isSuspended: Boolean(mentorProfile.user.isSuspended),
+    inContest: Boolean(mentorProfile.user.inContest),
+    inContestId: mentorProfile.user.inContestId || null,
+    inContestName: mentorProfile.user.inContestName || null,
     status: mentorProfile.status,
     cfHandle: mentorProfile.cfHandle,
     cfVerified: mentorProfile.cfVerified,
@@ -40,7 +43,16 @@ export async function listMentors({ status, page, limit }) {
       where,
       include: {
         user: {
-          select: { id: true, name: true, username: true, email: true, isSuspended: true },
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            email: true,
+            isSuspended: true,
+            inContest: true,
+            inContestId: true,
+            inContestName: true,
+          },
         },
       },
       orderBy: { user: { createdAt: 'desc' } },
@@ -158,9 +170,13 @@ export async function listUsers({ role, search, page, limit }) {
       select: {
         id: true,
         email: true,
+        username: true,
         name: true,
         role: true,
         isSuspended: true,
+        inContest: true,
+        inContestId: true,
+        inContestName: true,
         createdAt: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -174,6 +190,10 @@ export async function listUsers({ role, search, page, limit }) {
 }
 
 export async function updateUserStatus(adminId, userId, { isSuspended, reason }) {
+  if (adminId === userId && isSuspended) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'You cannot deactivate your own admin account');
+  }
+
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { id: true, role: true },
@@ -181,17 +201,27 @@ export async function updateUserStatus(adminId, userId, { isSuspended, reason })
   if (!user) {
     throw new AppError(404, 'NOT_FOUND', 'User not found');
   }
+  if (user.role === 'ADMIN' && isSuspended) {
+    throw new AppError(403, 'FORBIDDEN', 'You cannot deactivate another admin account');
+  }
 
   const updated = await prisma.$transaction(async (tx) => {
     const saved = await tx.user.update({
       where: { id: userId },
-      data: { isSuspended },
+      data: {
+        isSuspended,
+        ...(isSuspended ? { tokenVersion: { increment: 1 } } : {}),
+      },
       select: {
         id: true,
         email: true,
+        username: true,
         name: true,
         role: true,
         isSuspended: true,
+        inContest: true,
+        inContestId: true,
+        inContestName: true,
         createdAt: true,
       },
     });
@@ -359,6 +389,8 @@ export async function listLearners() {
           email: true,
           isSuspended: true,
           inContest: true,
+          inContestId: true,
+          inContestName: true,
           createdAt: true,
         },
       },
@@ -374,6 +406,8 @@ export async function listLearners() {
       email: lp.user.email,
       isSuspended: Boolean(lp.user.isSuspended),
       inContest: Boolean(lp.user.inContest),
+      inContestId: lp.user.inContestId || null,
+      inContestName: lp.user.inContestName || null,
       status: lp.user.isSuspended ? 'SUSPENDED' : 'ACTIVE',
       cfHandle: lp.cfHandle,
       cfVerified: lp.cfVerified,

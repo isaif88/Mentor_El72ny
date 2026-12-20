@@ -44,6 +44,19 @@ export default function RequestDetailPage() {
     fetchRequest();
   }, [params.id]);
 
+  useEffect(() => {
+    if (!request || request.status === 'CLOSED') return;
+    const interval = setInterval(() => {
+      api.get(`/help-requests/${params.id}`)
+        .then((response) => {
+          setRequest(response.request);
+          setHints(response.hints || []);
+        })
+        .catch(() => {});
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [params.id, request?.status]);
+
   const fetchRequest = async () => {
     setLoading(true);
     setError(null);
@@ -137,7 +150,7 @@ export default function RequestDetailPage() {
   return (
     <RouteGuard allowedRoles={['LEARNER']}>
       <div className="flex-1 max-w-screen-2xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
-        {/* Top Request Header Bar */}
+
         <section className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -182,6 +195,10 @@ export default function RequestDetailPage() {
           </div>
 
           <div className="flex items-center gap-gutter-sm">
+            <Button variant="outline" size="sm" onClick={fetchRequest}>
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              <span>Refresh</span>
+            </Button>
             {request.status !== 'CLOSED' && (
               <Button variant="success" onClick={() => setShowCloseDialog(true)}>
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
@@ -191,9 +208,8 @@ export default function RequestDetailPage() {
           </div>
         </section>
 
-        {/* 2-Pane Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-          {/* Left Pane (6 cols): Code + Problem Meta */}
+
           <div className="lg:col-span-6 flex flex-col gap-gutter-md">
             <section className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
               <header className="px-gutter-md py-gutter-sm bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
@@ -255,7 +271,6 @@ export default function RequestDetailPage() {
             </section>
           </div>
 
-          {/* Right Pane (6 cols): Hint Ladder */}
           <section className="lg:col-span-6 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
             <header className="border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm flex items-center justify-between">
               <div>
@@ -267,7 +282,7 @@ export default function RequestDetailPage() {
                 </p>
               </div>
               <span className="font-code text-code-sm text-light-primary dark:text-dark-primary tabular-nums">
-                {sentHints.length} / 3 sent
+                {sentHints.length} / 4 sent
               </span>
             </header>
 

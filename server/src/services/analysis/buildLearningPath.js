@@ -1,10 +1,6 @@
-// Pure function: picks the weakest topics (topics with enough data come first),
-// puts unmet prerequisites first,
-// and suggests up to 3 unsolved problems near the learner's level.
-
 import { MIN_PROBLEMS } from './computeTopicScores.js';
 
-const STRONG_ABOVE = 70; // same limit as strengthOf()
+const STRONG_ABOVE = 70;
 const WEAK_TOPICS = 3;
 const PROBLEMS_PER_TOPIC = 3;
 
@@ -34,11 +30,10 @@ export function buildLearningPath({ topics, prerequisites, scores, problems, sol
   };
   weakest.forEach((s) => visit(s.topicId));
 
-  // Unrated learners get 800-1200, others a window around their rating.
   const min = rating ? Math.max(800, Math.min(rating - 100, 3200)) : 800;
   const max = rating ? min + 400 : 1200;
 
-  const used = new Set(); // do not suggest the same problem under two topics
+  const used = new Set();
   return ordered.map((topicId, i) => {
     const topicName = nameById.get(topicId);
     const picked = problems

@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
+const emptyToUndefined = (val) => (val === '' || val === null ? undefined : val);
+
 export const listMentorsQuerySchema = z.object({
-  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
+  status: z.preprocess(emptyToUndefined, z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional()),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
@@ -19,8 +21,8 @@ export const setContestModeSchema = z.object({
 }).strict();
 
 export const listUsersQuerySchema = z.object({
-  role: z.enum(['LEARNER', 'MENTOR', 'ADMIN']).optional(),
-  search: z.string().trim().max(100).optional(),
+  role: z.preprocess(emptyToUndefined, z.enum(['LEARNER', 'MENTOR', 'ADMIN']).optional()),
+  search: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });

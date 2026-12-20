@@ -79,7 +79,6 @@ export default function LinkHandlePage() {
         updateUser({ ...user, cfHandle: handle.trim(), cfVerified: true, cfRating: response.cfRating });
         setVerifiedInfo(response);
 
-        // Redirect based on role after verification
         if (user.role === 'LEARNER') {
           router.replace('/learner-profile');
         } else if (user.role === 'MENTOR') {
@@ -146,7 +145,6 @@ export default function LinkHandlePage() {
           </p>
         </div>
 
-        {/* Handle Input Card */}
         <form
           onSubmit={handleStartVerification}
           className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md"
@@ -170,7 +168,6 @@ export default function LinkHandlePage() {
           </div>
         </form>
 
-        {/* Challenge Card */}
         {challenge && (
           <section className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-primary dark:border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
             <header className="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">

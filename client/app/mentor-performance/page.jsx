@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
@@ -117,9 +118,12 @@ export default function MentorPerformancePage() {
                       Your performance has dropped below the required threshold. Please complete a reassessment to continue mentoring.
                     </p>
                   </div>
-                  <button className="px-4 py-2 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors">
+                  <Link
+                    href="/reassessment"
+                    className="px-4 py-2 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors"
+                  >
                     Start Reassessment
-                  </button>
+                  </Link>
                 </div>
               </div>
             )}
@@ -128,30 +132,42 @@ export default function MentorPerformancePage() {
               <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface mb-4">
                 Recent Feedback
               </h2>
-              {performance.recentFeedback && performance.recentFeedback.length > 0 ? (
+              {Array.isArray(performance.recentRatings || performance.recentFeedback) &&
+              (performance.recentRatings || performance.recentFeedback).length > 0 ? (
                 <div className="space-y-4">
-                  {performance.recentFeedback.map((feedback) => (
+                  {(performance.recentRatings || performance.recentFeedback).map((feedback) => (
                     <div key={feedback.id} className="p-4 bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant dark:border-dark-outline-variant">
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                          {feedback.learnerName}
-                        </p>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <div>
+                          <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                            {feedback.learnerName || 'Learner'}
+                          </p>
+                          {feedback.problemName && (
+                            <p className="font-code text-code-sm text-light-primary dark:text-dark-primary">
+                              {feedback.problemName}
+                            </p>
+                          )}
+                        </div>
                         <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                           {new Date(feedback.createdAt).toLocaleDateString()}
                         </span>
                       </div>
-                      <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface mb-2">
-                        {feedback.message}
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {(feedback.comment || feedback.message) && (
+                        <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface mb-2">
+                          {feedback.comment || feedback.message}
+                        </p>
+                      )}
+                      <div className="flex items-center gap-1">
+                        <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">
                           Rating:
                         </span>
                         {[1, 2, 3, 4, 5].map((star) => (
                           <span
                             key={star}
                             className={`material-symbols-outlined text-[18px] ${
-                              star <= feedback.rating ? 'text-light-warning dark:text-dark-warning' : 'text-light-surface-variant dark:text-dark-surface-variant'
+                              star <= (feedback.stars ?? feedback.rating ?? 0)
+                                ? 'text-light-warning dark:text-dark-warning'
+                                : 'text-light-surface-variant dark:text-dark-surface-variant'
                             }`}
                           >
                             star

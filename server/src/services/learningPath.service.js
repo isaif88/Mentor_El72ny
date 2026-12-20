@@ -22,7 +22,6 @@ export async function getLearnerLearningPath(userId) {
     }),
   ]);
 
-  // No scores yet (skill profile never refreshed): nothing to recommend.
   if (scores.length === 0 || !profile.cfVerified || !profile.cfHandle) {
     return { items: [] };
   }

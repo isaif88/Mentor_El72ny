@@ -3,7 +3,6 @@ import { AppError } from '../utils/AppError.js';
 import { findMatchingMentors } from './matching.js';
 import { pickWeakTopics } from './analysis/pickWeakTopics.js';
 
-// Mentors who teach the learner's weakest topics.
 export async function getRecommendedMentors(userId, limit = 5) {
   const profile = await prisma.learnerProfile.findUnique({
     where: { userId },

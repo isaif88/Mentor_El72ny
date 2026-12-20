@@ -25,12 +25,14 @@ router.get('/', assessmentController.listAssessments);
 
 router.post(
   '/:id/start',
+  requireRole('LEARNER'),
   validate({ params: z.object({ id: z.string().min(1) }), body: startAssessmentSchema }),
   assessmentController.startAssessment
 );
 
 router.post(
   '/attempts/:attemptId/submit',
+  requireRole('LEARNER'),
   validate({ params: z.object({ attemptId: z.string().min(1) }), body: submitAssessmentSchema }),
   assessmentController.submitAssessment
 );

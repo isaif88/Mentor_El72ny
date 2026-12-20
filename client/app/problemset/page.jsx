@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useContestMode } from '../../context/ContestModeContext.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { RouteGuard } from '../../components/RouteGuard.jsx';
@@ -21,26 +22,49 @@ const TOPICS = [
 
 export default function ProblemsetPage() {
   const { user, loading: authLoading } = useAuth();
+  const { contestMode } = useContestMode();
+  const helpBlocked = contestMode || Boolean(user?.inContest);
   const [selectedTopic, setSelectedTopic] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [problems, setProblems] = useState([]);
   const [savedKeys, setSavedKeys] = useState({});
+  const [saveNotice, setSaveNotice] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    if (authLoading || user?.role !== 'LEARNER') return;
+    api.get('/learners/me/saved-problems')
+      .then((res) => {
+        const keys = {};
+        (res.items || []).forEach((item) => {
+          if (item.contestId && item.problemIndex) {
+            keys[`${item.contestId}${item.problemIndex.toUpperCase()}`] = true;
+          }
+        });
+        setSavedKeys(keys);
+      })
+      .catch(() => {});
+  }, [authLoading, user]);
+
   const handleSaveProblem = async (p) => {
-    const key = `${p.contestId}${p.index}`;
-    setSavedKeys((prev) => ({ ...prev, [key]: true }));
+    const key = `${p.contestId}${String(p.index || '').toUpperCase()}`;
+    setSaveNotice(null);
     if (user?.role === 'LEARNER') {
       try {
+        const url = p.url || `https://codeforces.com/problemset/problem/${p.contestId}/${p.index}`;
         await api.post('/learners/me/saved-problems', {
+          contestId: p.contestId ? Number(p.contestId) : undefined,
+          problemIndex: p.index || undefined,
           title: `${p.contestId}${p.index} - ${p.name}`,
-          url: p.url,
-          topic: p.tags?.[0] || 'implementation',
+          url,
+          topicName: p.tags?.[0] || 'implementation',
           difficulty: p.rating ? Number(p.rating) : undefined,
           status: 'SAVED',
         });
-      } catch {
-        // ignore if already saved
+        setSavedKeys((prev) => ({ ...prev, [key]: true }));
+        setSaveNotice({ type: 'success', message: `Bookmarked ${p.contestId}${p.index} to Dashboard → Saved Problems.` });
+      } catch (err) {
+        setSaveNotice({ type: 'error', message: err?.message || 'Failed to bookmark problem.' });
       }
     }
   };
@@ -90,6 +114,21 @@ export default function ProblemsetPage() {
             className="w-full md:w-72 rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-4 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:outline-none"
           />
         </div>
+
+        {saveNotice && (
+          <div
+            className={`mb-4 px-4 py-2.5 rounded-xl text-sm flex items-center justify-between ${
+              saveNotice.type === 'error'
+                ? 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
+                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+            }`}
+          >
+            <span>{saveNotice.message}</span>
+            <button type="button" onClick={() => setSaveNotice(null)} className="ml-3 text-xs underline cursor-pointer">
+              Dismiss
+            </button>
+          </div>
+        )}
 
         <div className="mb-6 flex flex-wrap gap-2">
           {TOPICS.map((t) => (
@@ -160,19 +199,30 @@ export default function ProblemsetPage() {
                         type="button"
                         onClick={() => handleSaveProblem(p)}
                         className={`px-3 py-2 rounded-xl font-label text-label-sm transition-colors cursor-pointer ${
-                          savedKeys[`${p.contestId}${p.index}`]
+                          savedKeys[`${p.contestId}${String(p.index || '').toUpperCase()}`]
                             ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
                             : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-light-primary border border-transparent'
                         }`}
                       >
-                        {savedKeys[`${p.contestId}${p.index}`] ? 'Saved ✓' : 'Save'}
+                        {savedKeys[`${p.contestId}${String(p.index || '').toUpperCase()}`] ? 'Bookmarked ✓' : 'Bookmark Locally'}
                       </button>
-                      <Link
-                        href={`/ask-help?contestId=${p.contestId}&index=${p.index}&name=${encodeURIComponent(p.name || '')}`}
-                        className="px-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:border-light-primary border border-transparent transition-colors"
-                      >
-                        Ask Help
-                      </Link>
+                      {helpBlocked ? (
+                        <button
+                          type="button"
+                          disabled
+                          title={user?.inContest ? `Blocked while in contest${user?.inContestName ? `: ${user.inContestName}` : ''}` : 'Blocked during Contest Mode'}
+                          className="px-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm opacity-50 cursor-not-allowed border border-transparent"
+                        >
+                          Ask Help
+                        </button>
+                      ) : (
+                        <Link
+                          href={`/ask-help?contestId=${p.contestId}&index=${encodeURIComponent(p.index || '')}&name=${encodeURIComponent(p.name || '')}&tags=${encodeURIComponent((p.tags || []).join(','))}&rating=${p.rating || ''}`}
+                          className="px-3 py-2 rounded-xl bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:border-light-primary border border-transparent transition-colors"
+                        >
+                          Ask Help
+                        </Link>
+                      )}
                     </>
                   )}
                 </div>

@@ -43,18 +43,18 @@ export default function DashboardSidebar() {
         ]
       : user?.role === 'MENTOR'
       ? [
-          { id: 'overview', label: 'Performance', href: '/mentor-performance', icon: 'analytics' },
+          { id: 'overview', label: 'Dashboard', href: '/mentor-dashboard', icon: 'dashboard' },
+          { id: 'performance', label: 'Performance', href: '/mentor-performance', icon: 'analytics' },
           { id: 'inbox', label: 'Inbox', href: '/mentor-inbox', icon: 'inbox' },
           { id: 'learners', label: 'My Learners', href: '/my-learners', icon: 'people' },
           { id: 'workspace', label: 'Workspace', href: '/mentor-requests', icon: 'work' },
           { id: 'profile', label: 'Profile & Settings', href: '/profile', icon: 'manage_accounts' },
         ]
       : [
-          { id: 'overview', label: 'Overview', href: '/admin', icon: 'dashboard' },
-          { id: 'mentors', label: 'Mentors', href: '/admin#mentors', icon: 'admin_panel_settings' },
-          { id: 'learners', label: 'Learners', href: '/admin#learners', icon: 'people' },
+          { id: 'mentors', label: 'All Mentors', href: '/admin#mentors', icon: 'admin_panel_settings' },
+          { id: 'learners', label: 'All Learners', href: '/admin#learners', icon: 'people' },
           { id: 'assessments', label: 'Assessments', href: '/admin#assessments', icon: 'fact_check' },
-          { id: 'profile', label: 'Profile & Settings', href: '/profile', icon: 'manage_accounts' },
+          { id: 'problemset', label: 'Problemset & Reviews', href: '/admin#problemset', icon: 'rate_review' },
         ];
 
   const isActive = (href) => {
@@ -65,12 +65,10 @@ export default function DashboardSidebar() {
       return false;
     }
 
-    // If this link targets a specific #section, match that hash strictly
     if (targetHash) {
       return activeHash === targetHash;
     }
 
-    // Overview (no hash) is active only when no section hash is selected (or #overview)
     return !activeHash || activeHash === '#overview';
   };
 
@@ -86,7 +84,7 @@ export default function DashboardSidebar() {
       }`}
     >
       <div className="flex flex-col h-full">
-        {/* Brand Logo -> Navigates to Home */}
+
         <div className="flex items-center justify-between px-3.5 h-16 border-b border-light-outline-variant dark:border-dark-outline-variant">
           <Link
             href="/"
@@ -122,7 +120,6 @@ export default function DashboardSidebar() {
           </button>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
           {sidebarItems.map((item) => {
             const active = isActive(item.href);
@@ -151,7 +148,6 @@ export default function DashboardSidebar() {
           })}
         </nav>
 
-        {/* Footer Actions */}
         <div className="p-2.5 border-t border-light-outline-variant dark:border-dark-outline-variant space-y-1">
           <button
             type="button"

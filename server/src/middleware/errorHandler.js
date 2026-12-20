@@ -27,6 +27,20 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
+  if (err?.code === 'P2002') {
+    const fields = Array.isArray(err.meta?.target) ? err.meta.target.join(', ') : 'field';
+    return res.status(409).json({
+      error: {
+        code: 'CONFLICT',
+        message: fields.includes('username')
+          ? 'Username is already taken. Please choose another.'
+          : fields.includes('email')
+          ? 'Email is already registered.'
+          : 'A record with this unique value already exists.',
+      },
+    });
+  }
+
   console.error('Unhandled error:', err);
   return res.status(500).json({
     error: {

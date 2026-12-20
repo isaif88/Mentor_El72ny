@@ -17,7 +17,7 @@ try {
   });
 } catch (error) {
   if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error;
-  // The consuming repo supplies zod; this manual equivalent keeps this dependency-free integration harness runnable.
+
   hintSchema = null;
 }
 

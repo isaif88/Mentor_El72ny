@@ -31,8 +31,8 @@ export default function ReassessmentPage() {
   const right = arr.slice(1).filter(x => x >= pivot);
   return [...quickSort(left), pivot, ...quickSort(right)];
 }`,
-      options: ['No bugs', 'Stack overflow on large arrays', 'Unstable sort', 'Modifies original array'],
-      correct: 3,
+      options: ['No bugs', 'Worst-case O(n²) & stack overflow on sorted arrays', 'Uses extra memory only', 'Modifies original array'],
+      correct: 1,
     },
     {
       id: 3,
@@ -149,6 +149,7 @@ export default function ReassessmentPage() {
                   type="radio"
                   name={`q${questions[questionIndex].id}`}
                   value={index}
+                  checked={answers[questions[questionIndex].id] === index}
                   onChange={() => handleAnswer(questions[questionIndex].id, index)}
                   className="w-4 h-4"
                 />

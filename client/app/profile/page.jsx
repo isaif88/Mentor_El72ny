@@ -75,13 +75,14 @@ export default function ProfilePage() {
     confirmPassword: '',
   });
   const [passwordError, setPasswordError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     if (user) {
       setFormData((prev) => ({
         ...prev,
         name: user.name || '',
-        username: user.username || (user.email ? user.email.split('@')[0] : ''),
+        username: user.username || '',
         email: user.email || '',
         bio: user.bio || 'Competitive programming enthusiast training for BATU ICPC.',
         university: user.university || prev.university,
@@ -122,20 +123,14 @@ export default function ProfilePage() {
     reader.onload = () => {
       const dataUrl = reader.result;
       setFormData((prev) => ({ ...prev, avatar: dataUrl }));
-      if (user) {
-        updateUser({ ...user, avatar: dataUrl });
-      }
-      showToast('Profile photo updated!');
+      showToast('Photo staged. Click "Save All Changes" to persist it.');
     };
     reader.readAsDataURL(file);
   };
 
   const handleRemoveAvatar = () => {
     setFormData((prev) => ({ ...prev, avatar: '' }));
-    if (user) {
-      updateUser({ ...user, avatar: '' });
-    }
-    showToast('Profile photo removed.');
+    showToast('Photo removed. Click "Save All Changes" to persist.');
   };
 
   const toggleTopic = (topic) => {
@@ -151,45 +146,60 @@ export default function ProfilePage() {
   };
 
   const validateProfileForm = () => {
+    const errors = {};
+    const fullNameRegex = /^[\p{L}'-]{2,}(\s+[\p{L}'-]{2,})+$/u;
     const trimmedName = formData.name.trim();
-    const nameParts = trimmedName.split(/\s+/).filter(Boolean);
-    if (nameParts.length < 2 || nameParts.some((p) => p.length < 2)) {
-      return 'Full name must have at least two names, each at least 2 characters.';
+    if (!trimmedName || trimmedName.length > 100 || !fullNameRegex.test(trimmedName)) {
+      errors.name = 'Full name must have at least two names (letters only), each at least 2 characters (max 100).';
     }
 
     const trimmedUsername = formData.username.trim();
     if (!/^[a-zA-Z0-9_.]{3,30}$/.test(trimmedUsername)) {
-      return 'Username must be 3–30 characters (letters, numbers, underscores, or dots only).';
+      errors.username = 'Username must be 3–30 characters (letters, numbers, underscores, or dots only).';
     }
 
     const trimmedPhone = formData.phone.trim();
     if (trimmedPhone) {
       const digits = trimmedPhone.replace(/\D/g, '');
       if (!/^\+?[0-9\s\-()]{8,20}$/.test(trimmedPhone) || digits.length < 8 || digits.length > 15) {
-        return 'Phone number must be 8 to 15 digits (optional + prefix).';
+        errors.phone = 'Phone number must be 8 to 15 digits (optional + prefix).';
       }
+    }
+
+    if (formData.university && formData.university.trim().length > 150) {
+      errors.university = 'University must not exceed 150 characters.';
+    }
+
+    if (formData.major && formData.major.trim().length > 150) {
+      errors.major = 'Major must not exceed 150 characters.';
+    }
+
+    if (formData.city && formData.city.trim().length > 100) {
+      errors.city = 'City must not exceed 100 characters.';
     }
 
     const trimmedTelegram = formData.telegram.trim();
     if (trimmedTelegram && !/^@?[a-zA-Z0-9_]{5,32}$/.test(trimmedTelegram)) {
-      return 'Telegram handle must be 5 to 32 valid characters (letters, numbers, underscores).';
+      errors.telegram = 'Telegram handle must be 5 to 32 valid characters (letters, numbers, underscores).';
     }
 
     const trimmedGithub = formData.githubUrl.trim();
     if (trimmedGithub && !/^https?:\/\/(www\.)?github\.com\/.+/i.test(trimmedGithub)) {
-      return 'GitHub URL must start with https://github.com/';
+      errors.githubUrl = 'GitHub URL must start with https://github.com/';
     }
 
     const trimmedLinkedin = formData.linkedinUrl.trim();
     if (trimmedLinkedin && !/^https?:\/\/(www\.)?linkedin\.com\/.+/i.test(trimmedLinkedin)) {
-      return 'LinkedIn URL must start with https://www.linkedin.com/';
+      errors.linkedinUrl = 'LinkedIn URL must start with https://www.linkedin.com/';
     }
 
     if (formData.bio && formData.bio.trim().length > 500) {
-      return 'Bio must not exceed 500 characters.';
+      errors.bio = 'Bio must not exceed 500 characters.';
     }
 
-    return null;
+    setFieldErrors(errors);
+    const firstError = Object.values(errors)[0];
+    return firstError || null;
   };
 
   const handleSaveProfile = async (e) => {
@@ -287,7 +297,7 @@ export default function ProfilePage() {
   return (
     <RouteGuard allowedRoles={['LEARNER', 'MENTOR']}>
       <div className="max-w-5xl w-full mx-auto px-gutter-lg py-10 space-y-6">
-        {/* Top Bar */}
+
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
@@ -319,7 +329,6 @@ export default function ProfilePage() {
           )}
         </div>
 
-        {/* Profile Summary Hero Card with Photo Upload */}
         <div className="p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             <div className="relative group">
@@ -399,7 +408,6 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Codeforces Status Pill */}
           <div className="p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant min-w-[210px]">
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -424,7 +432,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Settings Navigation Tabs */}
         <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant w-fit">
           {[
             { id: 'general', label: 'Personal Info', icon: 'person' },
@@ -451,7 +458,6 @@ export default function ProfilePage() {
           })}
         </div>
 
-        {/* Tab 1, 2, 3 Form */}
         {activeTab !== 'security' && (
           <form
             onSubmit={handleSaveProfile}
@@ -469,22 +475,31 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Input
-                    label="Full Name"
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Youssef Tarek"
-                    required
-                  />
-                  <Input
-                    label="Username (unique)"
-                    type="text"
-                    value={formData.username}
-                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                    placeholder="youssef_batu"
-                    required
-                  />
+                  <div>
+                    <Input
+                      label="Full Name"
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="Youssef Tarek"
+                      maxLength={100}
+                      required
+                    />
+                    {fieldErrors.name && <p className="mt-1 text-xs text-red-500">{fieldErrors.name}</p>}
+                  </div>
+                  <div>
+                    <Input
+                      label="Username (unique)"
+                      type="text"
+                      value={formData.username}
+                      onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                      placeholder="youssef_batu"
+                      minLength={3}
+                      maxLength={30}
+                      required
+                    />
+                    {fieldErrors.username && <p className="mt-1 text-xs text-red-500">{fieldErrors.username}</p>}
+                  </div>
                   <Input
                     label="Email Address"
                     type="email"
@@ -492,25 +507,37 @@ export default function ProfilePage() {
                     disabled
                     readOnly
                   />
-                  <Input
-                    label="Phone / WhatsApp"
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="+20 100 000 0000"
-                  />
-                  <Input
-                    label="University"
-                    type="text"
-                    value={formData.university}
-                    onChange={(e) => setFormData({ ...formData, university: e.target.value })}
-                  />
-                  <Input
-                    label="Major / Department"
-                    type="text"
-                    value={formData.major}
-                    onChange={(e) => setFormData({ ...formData, major: e.target.value })}
-                  />
+                  <div>
+                    <Input
+                      label="Phone / WhatsApp"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      placeholder="+20 100 000 0000"
+                      maxLength={20}
+                    />
+                    {fieldErrors.phone && <p className="mt-1 text-xs text-red-500">{fieldErrors.phone}</p>}
+                  </div>
+                  <div>
+                    <Input
+                      label="University"
+                      type="text"
+                      value={formData.university}
+                      onChange={(e) => setFormData({ ...formData, university: e.target.value })}
+                      maxLength={150}
+                    />
+                    {fieldErrors.university && <p className="mt-1 text-xs text-red-500">{fieldErrors.university}</p>}
+                  </div>
+                  <div>
+                    <Input
+                      label="Major / Department"
+                      type="text"
+                      value={formData.major}
+                      onChange={(e) => setFormData({ ...formData, major: e.target.value })}
+                      maxLength={150}
+                    />
+                    {fieldErrors.major && <p className="mt-1 text-xs text-red-500">{fieldErrors.major}</p>}
+                  </div>
                   <div className="flex flex-col gap-gutter-xs">
                     <label className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       Academic Year
@@ -527,44 +554,67 @@ export default function ProfilePage() {
                       <option value="Graduate">Graduate / Alumni</option>
                     </select>
                   </div>
-                  <Input
-                    label="City / Country"
-                    type="text"
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  />
+                  <div>
+                    <Input
+                      label="City / Country"
+                      type="text"
+                      value={formData.city}
+                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                      maxLength={100}
+                    />
+                    {fieldErrors.city && <p className="mt-1 text-xs text-red-500">{fieldErrors.city}</p>}
+                  </div>
                 </div>
 
-                <Textarea
-                  label="Bio / About Me"
-                  rows={3}
-                  value={formData.bio}
-                  onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  placeholder="Tell mentors and teammates about your competitive programming journey..."
-                />
+                <div>
+                  <Textarea
+                    label="Bio / About Me"
+                    rows={3}
+                    value={formData.bio}
+                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                    placeholder="Tell mentors and teammates about your competitive programming journey..."
+                    maxLength={500}
+                  />
+                  <div className="mt-1 flex justify-between text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <span className="text-red-500">{fieldErrors.bio || ''}</span>
+                    <span>{(formData.bio || '').length}/500</span>
+                  </div>
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
-                  <Input
-                    label="Telegram / Discord"
-                    type="text"
-                    value={formData.telegram}
-                    onChange={(e) => setFormData({ ...formData, telegram: e.target.value })}
-                    placeholder="@handle"
-                  />
-                  <Input
-                    label="GitHub Profile URL"
-                    type="url"
-                    value={formData.githubUrl}
-                    onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
-                    placeholder="https://github.com/username"
-                  />
-                  <Input
-                    label="LinkedIn Profile URL"
-                    type="url"
-                    value={formData.linkedinUrl}
-                    onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
-                    placeholder="https://linkedin.com/in/username"
-                  />
+                  <div>
+                    <Input
+                      label="Telegram / Discord"
+                      type="text"
+                      value={formData.telegram}
+                      onChange={(e) => setFormData({ ...formData, telegram: e.target.value })}
+                      placeholder="@handle"
+                      maxLength={33}
+                    />
+                    {fieldErrors.telegram && <p className="mt-1 text-xs text-red-500">{fieldErrors.telegram}</p>}
+                  </div>
+                  <div>
+                    <Input
+                      label="GitHub Profile URL"
+                      type="url"
+                      value={formData.githubUrl}
+                      onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
+                      placeholder="https://github.com/username"
+                      maxLength={255}
+                    />
+                    {fieldErrors.githubUrl && <p className="mt-1 text-xs text-red-500">{fieldErrors.githubUrl}</p>}
+                  </div>
+                  <div>
+                    <Input
+                      label="LinkedIn Profile URL"
+                      type="url"
+                      value={formData.linkedinUrl}
+                      onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
+                      placeholder="https://linkedin.com/in/username"
+                      maxLength={255}
+                    />
+                    {fieldErrors.linkedinUrl && <p className="mt-1 text-xs text-red-500">{fieldErrors.linkedinUrl}</p>}
+                  </div>
                 </div>
               </>
             )}
@@ -676,7 +726,6 @@ export default function ProfilePage() {
                   </p>
                 </div>
 
-                {/* Theme Toggle Row */}
                 <div className="p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-4">
                   <div>
                     <p className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
@@ -694,7 +743,6 @@ export default function ProfilePage() {
                   </Button>
                 </div>
 
-                {/* Notification Toggles */}
                 <div className="space-y-3">
                   <p className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                     Notification Preferences
@@ -735,7 +783,6 @@ export default function ProfilePage() {
                   ))}
                 </div>
 
-                {/* Privacy Toggles */}
                 <div className="space-y-3 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
                   <p className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                     Privacy
@@ -784,7 +831,6 @@ export default function ProfilePage() {
           </form>
         )}
 
-        {/* Tab 4: Security */}
         {activeTab === 'security' && (
           <form
             onSubmit={handlePasswordChange}

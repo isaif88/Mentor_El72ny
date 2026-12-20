@@ -16,6 +16,7 @@ export default function ContestsPage() {
   const [loading, setLoading] = useState(true);
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
   const [contestSaving, setContestSaving] = useState(false);
+  const [statusError, setStatusError] = useState(null);
 
   useEffect(() => {
     try {
@@ -48,6 +49,24 @@ export default function ContestsPage() {
 
   const toggleBookmark = async (contest) => {
     const isAlready = bookmarkedIds.includes(contest.id);
+    setStatusError(null);
+
+    if (!isAlready && user?.role === 'LEARNER') {
+      try {
+        await api.post('/learners/me/saved-problems', {
+          contestId: contest.id ? Number(contest.id) : undefined,
+          title: `Contest: ${contest.name}`,
+          url: contest.url || `https://codeforces.com/contest/${contest.id}`,
+          topicName: 'contest',
+          status: 'SAVED',
+          notes: `Bookmarked Codeforces Round #${contest.id}`,
+        });
+      } catch (err) {
+        setStatusError(err?.message || 'Failed to sync bookmark to Saved Problems.');
+        return;
+      }
+    }
+
     setBookmarkedIds((prev) => {
       const next = isAlready ? prev.filter((item) => item !== contest.id) : [...prev, contest.id];
       try {
@@ -55,24 +74,11 @@ export default function ContestsPage() {
       } catch {}
       return next;
     });
-
-    if (!isAlready && user?.role === 'LEARNER') {
-      try {
-        await api.post('/learners/me/saved-problems', {
-          title: `Contest: ${contest.name}`,
-          url: contest.url,
-          topic: 'contest',
-          status: 'SAVED',
-          notes: `Bookmarked Codeforces Round #${contest.id}`,
-        });
-      } catch {
-        // ignore duplicate or offline sync failure
-      }
-    }
   };
 
   const handleSetInContest = async (inContest, contest = null) => {
     setContestSaving(true);
+    setStatusError(null);
     try {
       const res = await api.post('/codeforces/contest-status', {
         inContest,
@@ -85,8 +91,8 @@ export default function ContestsPage() {
         inContestId: res.inContestId || null,
         inContestName: res.inContestName || null,
       });
-    } catch {
-      // ignore
+    } catch (err) {
+      setStatusError(err?.message || 'Failed to update contest status.');
     } finally {
       setContestSaving(false);
     }
@@ -123,6 +129,15 @@ export default function ContestsPage() {
             </div>
           )}
         </div>
+
+        {statusError && (
+          <div className="mb-4 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-sm flex items-center justify-between">
+            <span>{statusError}</span>
+            <button type="button" onClick={() => setStatusError(null)} className="text-xs underline cursor-pointer">
+              Dismiss
+            </button>
+          </div>
+        )}
 
         <div className="mb-6 flex flex-wrap gap-3">
           {[

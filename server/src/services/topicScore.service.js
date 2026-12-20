@@ -3,7 +3,6 @@ import { AppError } from '../utils/AppError.js';
 import { getUserSubmissions } from './codeforces/index.js';
 import { computeTopicScores } from './analysis/computeTopicScores.js';
 
-// Keeps only tags that exist as Topic rows. The formula is in analysis/computeTopicScores.js.
 export function calculateTopicScores(submissions, topics) {
   const topicIdByName = new Map(topics.map((t) => [t.name, t.id]));
   return computeTopicScores(submissions)

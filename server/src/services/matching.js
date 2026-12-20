@@ -1,8 +1,6 @@
 import { prisma } from '../utils/prisma.js';
 import { rankMentorsByOverlap } from './matchingRules.js';
 
-// Approved, not suspended mentors who teach at least one of the given topics,
-// ordered by topic overlap, then averageRating.
 export async function findMatchingMentors(topicIds) {
   if (!Array.isArray(topicIds) || topicIds.length === 0) return [];
 

@@ -8,7 +8,6 @@ import { RouteGuard } from '../../components/RouteGuard.jsx';
 export default function HelpPage() {
   const [activeCategory, setActiveCategory] = useState('getting-started');
 
-  // Will be replaced with real data from backend API
   const categories = [];
   const helpContent = {};
 
